@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the library page: one clean page, current files only, tabs for Picks / Tension / Handles /
+"""Build the library page: one clean page, current files only, tabs for Picks / Tension / Handles / Lock tools /
 Fit tests / Blade layouts / Print / Customise. Click any card image to see it large.
 Families whose files are absent (e.g. the private originals in the public repo) are simply left out.
 
@@ -264,6 +264,11 @@ if exists(dh + "DIY-HANDLE__drawing-preview.png"):
                                                   "Hand tools or lathe · print at 100 %",
                                                   [("Drawing + marking wrap PDF", dh + "DIY-HANDLE__drawing-and-marking-wrap__A4.pdf"),
                                                    ("End disc SVG", dh + "DIY-HANDLE__end-marking-disc.svg"), ("End disc DXF", dh + "DIY-HANDLE__end-marking-disc.dxf")])]
+# Lock tools (taking locks apart)
+T[("tools", "Lock disassembly")] = [dict(laser_card(s, "Circlip wrench · plug stands for " + " and ".join(re.search(r"plugs-([\d.]+)-([\d.]+)", s).groups()) + " mm plugs"),
+                                         note="0.8 mm hard spring steel. Hooks pull or push clips off, the serrated scoop pushes them on, the holes hold a plug upright. "
+                                              "Sizes were scaled from a photo: try a card or plastic copy on your locks first.")
+                                    for s in stems(r"^generated/lock-tools/circlip-wrench__")]
 # Fit tests
 fit = ([laser_card(s, "Laser / printer scale check · must measure 50 × 20 mm") for s in stems(r"^generated/calibration/")]
        + [laser_card(s, "X-Acto tang " + re.search(r"tang-([\d.]+)", s).group(1) + " mm · " + re.search(r"(\d+)-holes", s).group(1) + " hole(s)")
@@ -324,6 +329,7 @@ TABS = [("picks", "Picks", "Every design comes as a flat handle with or without 
         ("tension", "Tension", "Sized from the lock: the short end (4.7 mm) stops in front of pin 1, the long end (10.7 mm) is for recessed plugs. "
                                "Only bars with both legs on the same side (or a single leg) fit a 12.7 mm blade. Blue lines are bend lines."),
         ("handles", "Handles", "The DIY bar handle takes every X-Acto-tang pick."),
+        ("tools", "Lock tools", "For taking apart and reassembling locks you own."),
         ("fit", "Fit tests", "Cut or print these before a full set. X-Acto tangs: hole count = position in the series; use the widest that clamps without forcing."),
         ("blade", "Blade layouts", "One file per 12.7 × 315 mm hacksaw blade, parts evenly spaced with at least 6 mm between them to saw apart. "
                                    "Cut the jig once, leave it on the bed, drop a blade in, run a layout at the same origin. Blue = blade outline, do not output."),

@@ -13,6 +13,7 @@ Free cut files for making your own lock picks and tension tools at home: laser-c
 | Picks | Hooks (short, medium, deep, offset) and a swept-hook range (1.2–5.0 mm), all bent-strip shapes with no square corners; half-diamonds; rakes (Bogota, snake, city, triple-peak); Kwikset and Schlage combs with 5 mm teeth and a lock-face stop (`docs/pick-profiles.md`); wafer balls, warded L/T, UK lever-mortice lifters and curtain wrenches, dimple. Each one comes as a flat handle with or without two Ø3.40 holes at 15 and 50 mm, and on an X-Acto / DIY-bar tang. Pin-tumbler picks also come as a flat-edge tang version: one straight side from tang to tip, laid on the hacksaw blade's back edge so that side needs no cutting |
 | Tension | Top- and bottom-of-keyway tools sized from the lock (`docs/tension-sizing.md`), blade-fit and bend-after-cutting versions, and some advanced designs |
 | Handles | A grub-screw bar handle you can make with hand tools or a lathe (`docs/diy-handle.md`) |
+| Lock tools | A circlip wrench for taking locks apart: clip hooks, a serrated clip pusher and two plug stands (`docs/circlip-wrench.md`) |
 | Fit tests | A scale check and an X-Acto tang width series. Cut these first |
 | Blade layouts | One file per hacksaw blade, with parts at least 6 mm apart, plus a laser jig that holds the blade |
 | Print | Every design has its own PDF button. Print at 100 % / Actual size, glue the paper to the steel (or the hacksaw blade) and file to the line. Blade layouts tile across A4 sheets |
@@ -32,6 +33,7 @@ Python 3.10+, then `pip install -r requirements.txt`, then:
 python build/generate_tension_tools.py        # --first-pin <mm> to size for your lock
 python build/generate_home_workshop.py        # --tang-width <mm> for your collet, --blade-width, --gap
 python build/generate_diy_handle.py
+python build/generate_circlip_wrench.py       # --plug-large, --plug-small <mm> for your plugs
 python tools/check_laser_files.py             # every SVG/DXF: mm units, closed outlines, SVG = DXF
 python build/build_print_sheets.py
 python build/build_site.py --page index.html
@@ -48,6 +50,7 @@ These are untested prototypes. Fit, strength and durability have not been checke
 | [docs/pick-profiles.md](docs/pick-profiles.md) | How the hooks, rakes and combs are shaped, and why the combs are the size they are |
 | [docs/tension-sizing.md](docs/tension-sizing.md) | How tension tools are sized from the lock |
 | [docs/diy-handle.md](docs/diy-handle.md) | Making the grub-screw bar handle |
+| [docs/circlip-wrench.md](docs/circlip-wrench.md) | Circlip wrench: sizes, steel, cutting and use |
 | [docs/xacto-tang.md](docs/xacto-tang.md) | Why the X-Acto tang is 5.80 × 10 mm, and how to measure yours |
 | [docs/external-resources.md](docs/external-resources.md) | Published dimensions used, with sources |
 | [docs/code.md](docs/code.md) | What each script does |
@@ -57,7 +60,7 @@ These are untested prototypes. Fit, strength and durability have not been checke
 
 | Folder | Holds |
 |---|---|
-| `generated/` | All cut files, by family (`other-lock-picks`, `tension-tools-v2`, `hacksaw-blade-layouts`, `xacto-tang-v2/fit-tests`, `calibration`, `diy-handle`, `print-sheets`) |
+| `generated/` | All cut files, by family (`other-lock-picks`, `tension-tools-v2`, `hacksaw-blade-layouts`, `xacto-tang-v2/fit-tests`, `calibration`, `diy-handle`, `lock-tools`, `print-sheets`) |
 | `build/` | Generators and the site builder |
 | `tools/` | `check_laser_files.py` |
 | `site/` | The customiser script |

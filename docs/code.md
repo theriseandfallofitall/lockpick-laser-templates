@@ -7,6 +7,7 @@
 | `build/generate_tension_tools.py` | Tension tools sized from lock geometry (`--first-pin`, `--recess`) → `generated/tension-tools-v2/` |
 | `build/generate_home_workshop.py` | Picks (flat handle with / without holes, X-Acto tang), fit tests, hacksaw-blade layouts and jig (`--tang-width`, `--blade-width`, `--gap`) |
 | `build/generate_diy_handle.py` | DIY grub-screw bar handle drawing, marking wrap and end disc → `generated/diy-handle/` |
+| `build/generate_circlip_wrench.py` | Circlip wrench, a lock-disassembly multitool (`--plug-large`, `--plug-small`, hook sizes) → `generated/lock-tools/` |
 | `build/build_print_sheets.py` | A4 print sheets → `generated/print-sheets/`, plus one PDF per design beside its SVG/DXF (long parts tiled across A4) |
 | `build/build_site.py` | The site page (`--page index.html`) and its thumbnails in `previews/laser-index/`. Adds a "Customise this" link to every design the customiser can draw |
 | `build/import_submissions.py` | Imports reviewed community submissions into generated/community/ (created on first import) via `node site/customizer.js --emit`; the page then shows a Community tab |
