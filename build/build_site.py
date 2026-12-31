@@ -37,7 +37,7 @@ def thumb(stem):
         tag = m.group(0)
         guide = re.search(r'stroke="(#0000ff|blue)"', tag, re.I)
         tag = re.sub(r'\s(fill|stroke|stroke-width|vector-effect|style)="[^"]*"', "", tag)
-        attrs = ('fill="none" stroke="#6f86ff"' if guide else 'fill="#3a1b1d" stroke="#ff6b6b"') + ' stroke-width="1.4" vector-effect="non-scaling-stroke"'
+        attrs = ('fill="none" stroke="#8fd3ff"' if guide else 'fill="#d6d6da" fill-opacity=".16" stroke="#d6d6da"') + ' stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"'
         return tag[:-2].rstrip() + " " + attrs + "/>" if tag.endswith("/>") else tag[:-1].rstrip() + " " + attrs + ">"
     src = re.sub(r"<(?:path|circle|rect|polygon|polyline|ellipse)(?=[\s/>])[^>]*>", recolour, src)
     out = THUMBS / (stem.replace("/", "__") + ".svg")
@@ -139,7 +139,7 @@ def pick_custom(base, style, shaft):
         top = TIP_TOP.get(base, -sh / 2)
         drop = max(0.0, -(5.0 if style == "xacto" else 4.5) - top)
         p = dict(p, shaftL=sl - 10, shaftH=sh, sweep=round(drop, 2), neckL=17 if style == "xacto" else 26)
-    q = dict(tool="pick", handle="xacto" if style == "xacto" else "full", holes=1 if style != "xacto" else 0, flatEdge=0, **p)
+    q = dict(tool="pick", handle="xacto" if style == "xacto" else "full", holes=1 if style != "xacto" else 0, flatEdge=1 if style == "flush" else 0, **p)
     return q
 
 
@@ -198,8 +198,13 @@ for lock, chip in LOCKS:
         if r.get("handle") == "full-handle":
             holes = next(f for f in r["files"] if "__holes" in f and f.endswith(".svg"))
             plain = next(f for f in r["files"] if "__no-holes" in f and f.endswith(".svg"))
-            cards.append(custom_link(styled(holes[:-4], pretty(base), [fmt_row("Holes", holes), fmt_row("No holes", plain)], "flat", r.get("note", "")),
+            cards.append(custom_link(styled(holes[:-4], pretty(base), [fmt_row("With holes", holes), fmt_row("No holes", plain)], "flat flush" if base.startswith("pin-comb") else "flat", r.get("note", "")),   # combs already run along the bottom edge
                                      pick_custom(base, "flat", r.get("shaft_mm"))))
+            br = by_id.get(base + "__full-handle-flush")            # the pick runs along the bottom of the handle
+            if br:
+                bs = [f for f in br["files"] if f.endswith(".svg")]
+                cards.append(custom_link(styled(bs[0][:-4], pretty(base), [fmt_row("With holes", bs[0]), fmt_row("No holes", bs[1])], "flush", r.get("note", "")),
+                                         pick_custom(base, "flush", r.get("shaft_mm"))))
             xr = by_id.get(base + "__xacto")
             if xr:
                 xs = [f for f in xr["files"] if f.endswith(".svg")]
@@ -224,7 +229,7 @@ orig = []
 for s in stems(r"^generated/picks/pick-.*steel-0\.50mm$"):
     hp = f"generated/picks-with-holes/{oid(s)}__holes-3.40mm-at-15-50.svg"
     orig.append(styled(hp[:-4] if (ROOT / hp).exists() else s, pretty(oid(s)),
-                       ([fmt_row("Holes", hp)] if (ROOT / hp).exists() else []) + [fmt_row("No holes", s + ".svg")], "flat"))
+                       ([fmt_row("With holes", hp)] if (ROOT / hp).exists() else []) + [fmt_row("No holes", s + ".svg")], "flat"))
 for s in stems(r"^generated/xacto-tang-v2/pick-"):
     if "__hole-" in s:
         continue
@@ -251,23 +256,41 @@ def tension_name(s):
     return f"{k} · {t}" if t else k
 
 
-tt = stems(r"^generated/tension-tools-v2/")
+tt = sorted(stems(r"^generated/tension-tools-v2/"), key=lambda s: "/TOK-C" not in s)   # U-bars first: the usual first tool
 T[("tension", "Fits a hacksaw blade")] = [custom_link(laser_card(s, tension_name(s)), tension_custom(s)) for s in tt if checks[s].get("fits_hacksaw_12.7mm")]
 T[("tension", "Wider sheet")] = [custom_link(laser_card(s, tension_name(s)), tension_custom(s)) for s in tt
                                  if not checks[s].get("fits_hacksaw_12.7mm") and "/ADV__" not in s]
 T[("tension", "Advanced")] = [laser_card(s, tension_name(s)) for s in tt if "/ADV__" in s]
 
+def bar_thumb():
+    """Card picture of the DIY bar (100 x 10 mm, slotted and tapped at both ends) with an X-Acto-tang hook in it."""
+    s = next(s for s in stems(r"^generated/other-lock-picks/.*hook-deep__xacto") if "flat-edge" not in s)
+    d = re.search(r'<path[^>]*\sd="([^"]+)"', (ROOT / (s + ".svg")).read_text(encoding="utf-8")).group(1)
+    pts = [(float(a), float(b)) for a, b in re.findall(r"(-?[\d.]+)[ ,]+(-?[\d.]+)", d)]
+    x0 = min(x for x, _ in pts); ys = [y for x, y in pts if x < x0 + 2]
+    dx, dy = 90 - x0, 12 - (min(ys) + max(ys)) / 2                       # the 10 mm tang sits in the right-hand slot
+    w = 90 + max(x for x, _ in pts) - x0 + 3
+    line = 'stroke="#d6d6da" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"'
+    out = THUMBS / "diy-bar-handle.svg"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 0 {w + 3:.1f} 24"><path d="{d}" transform="translate({dx:.2f} {dy:.2f})" fill="#d6d6da" fill-opacity=".16" {line}/>'
+                   f'<rect x="0" y="7" width="100" height="10" rx="1" fill="#333338" {line}/>'
+                   f'<path d="M0 12H12M88 12H100" stroke-dasharray="4 3" {line}/><g fill="#0f0f10" {line}><circle cx="5" cy="9.4" r="1.5"/><circle cx="95" cy="9.4" r="1.5"/></g></svg>', encoding="utf-8")
+    MADE.add(out.name)
+    return out.relative_to(ROOT).as_posix()
+
+
 # Handles
 dh = "generated/diy-handle/"
 if exists(dh + "DIY-HANDLE__drawing-preview.png"):
-    T[("handles", "DIY bar handle")] = [file_card("Grub-screw bar handle (Ø10 bar, M3) — takes every X-Acto-tang pick", dh + "DIY-HANDLE__drawing-preview.png",
+    T[("handles", "DIY bar handle")] = [file_card("Bar handle, Ø10 with M3 grub screws · takes every X-Acto-tang pick", bar_thumb(),
                                                   "Hand tools or lathe · print at 100 %",
                                                   [("Drawing + marking wrap PDF", dh + "DIY-HANDLE__drawing-and-marking-wrap__A4.pdf"),
                                                    ("End disc SVG", dh + "DIY-HANDLE__end-marking-disc.svg"), ("End disc DXF", dh + "DIY-HANDLE__end-marking-disc.dxf")])]
 # Lock tools (taking locks apart)
 T[("tools", "Lock disassembly")] = [dict(laser_card(s, "Circlip wrench · plug stands for " + " and ".join(re.search(r"plugs-([\d.]+)-([\d.]+)", s).groups()) + " mm plugs"),
                                          note="0.8 mm hard spring steel. Hooks pull or push clips off, the serrated scoop pushes them on, the holes hold a plug upright. "
-                                              "Sizes were scaled from a photo: try a card or plastic copy on your locks first.")
+                                              "Try a card or plastic copy on your locks first.")
                                     for s in stems(r"^generated/lock-tools/circlip-wrench__")]
 # Fit tests
 fit = ([laser_card(s, "Laser / printer scale check · must measure 50 × 20 mm") for s in stems(r"^generated/calibration/")]
@@ -292,7 +315,7 @@ for key, mode, label in SETNAME:
               f"Blade {l['sheet']:02d} · " + ", ".join(pretty(re.sub(r"(-xacto-v2|__xacto|__full-handle|__tip.*|__short.*)$", "", o)) for o in l["outlines"]))
         if "no-holes" in parts:
             twin = stem.replace("__no-holes__", "__with-holes__")
-            c = styled(stem, nm, [fmt_row("No holes", stem + ".svg")] + ([fmt_row("Holes", twin + ".svg")] if (ROOT / (twin + ".svg")).exists() else []), None)
+            c = styled(stem, nm, [fmt_row("No holes", stem + ".svg")] + ([fmt_row("With holes", twin + ".svg")] if (ROOT / (twin + ".svg")).exists() else []), None)
         else:
             c = laser_card(stem, nm)
         if mode == "spine":
@@ -303,8 +326,13 @@ for key, mode, label in SETNAME:
     T[("blade", label)] = cards
 # Print
 pdfs = sorted((ROOT / "generated/print-sheets").glob("*.pdf")) if exists("generated/print-sheets") else []
-T[("print", "A4 sheets")] = [file_card(pretty(p.stem.split("__")[0]), "", "A4 · print at 100 % / Actual size",
-                                       [("PDF", p.relative_to(ROOT).as_posix())]) for p in pdfs]
+SHEETS = {"fit-tests": "Fit tests (print these first)", "own-picks-full-handle-with-holes": "Picks · centred · with holes", "own-picks-full-handle-no-holes": "Picks · centred · no holes",
+          "own-picks-full-handle-flush": "Picks · flush with the bottom", "own-picks-xacto": "Picks · X-Acto tang", "own-picks-xacto-flat-edge": "Picks · X-Acto tang · flat edge",
+          "tension-tools": "Tension tools", "original-picks-with-holes": "Originals · with holes", "original-picks-no-holes": "Originals · no holes", "xacto-picks": "Originals · X-Acto tang"}
+sheet = lambda p: p.stem.split("__")[0]
+pdfs.sort(key=lambda p: list(SHEETS).index(sheet(p)) if sheet(p) in SHEETS else 99)
+T[("print", "A4 sheets")] = [file_card(SHEETS.get(sheet(p), pretty(sheet(p))), "", "A4 · print at 100 % / Actual size",
+                                       [("Download A4 PDF", p.relative_to(ROOT).as_posix())]) for p in pdfs]
 
 # Community: designs submitted with consent (CC BY 4.0), imported by build/import_submissions.py
 CD = ROOT / "generated/community/designs.json"
@@ -324,227 +352,129 @@ if COMMUNITY:
         cards.append(c)
     T[("community", "Community designs")] = cards
 
-TABS = [("picks", "Picks", "Every design comes as a flat handle with or without two Ø3.40 screw holes at 15 / 50 mm (for bolting on handle scales), "
-                           "and on the X-Acto / DIY-bar tang. The outline is the same for any steel thickness."),
-        ("tension", "Tension", "Sized from the lock: the short end (4.7 mm) stops in front of pin 1, the long end (10.7 mm) is for recessed plugs. "
-                               "Only bars with both legs on the same side (or a single leg) fit a 12.7 mm blade. Blue lines are bend lines."),
+TABS = [("picks", "Picks", "Choose where the pick sits on its handle. The holes are Ø3.40 mm, 15 and 50 mm from the end, for bolting on handle scales."),
+        ("tension", "Tension tools", "TOK = top of the keyway, BOK = bottom of the keyway. New to this? Start with a U-bar. "
+                                     "Use the 4.7 mm end for normal plugs and the 10.7 mm end for recessed ones. Blue lines are bend lines."),
         ("handles", "Handles", "The DIY bar handle takes every X-Acto-tang pick."),
         ("tools", "Lock tools", "For taking apart and reassembling locks you own."),
         ("fit", "Fit tests", "Cut or print these before a full set. X-Acto tangs: hole count = position in the series; use the widest that clamps without forcing."),
         ("blade", "Blade layouts", "One file per 12.7 × 315 mm hacksaw blade, parts evenly spaced with at least 6 mm between them to saw apart. "
                                    "Cut the jig once, leave it on the bed, drop a blade in, run a layout at the same origin. Blue = blade outline, do not output."),
-        ("print", "Print", "No laser? Print these at 100 % (Actual size) on any printer, check the 100 mm bar, cut out, glue to the steel and file to the line."),
+        ("print", "Print at home", "No laser? Print these at 100 % (Actual size) on any printer, check the 100 mm bar, cut out, glue to the steel and file to the line."),
         ("community", "Community", "Designs shared by other people, each under CC BY 4.0 with credit to the designer. Same rules as everything else: cut or print a test piece first."),
         ("custom", "Customise", "")]
+ORDER = ["custom", "picks", "tension", "print", "blade", "fit", "handles", "tools", "community"]   # what most visitors look for first
+TABS.sort(key=lambda t: ORDER.index(t[0]))
+STYLE = {"flat": "centred", "flush": "flush with the bottom", "xacto": "X-Acto tang"}
 
 
-def card_html(c):
+def card_html(c, tab="", group=""):
+    style = STYLE.get((c.get("style") or "").split(" ")[0], "")
+    full = c["name"] + (", " + style if style else "")          # links are read out one by one: each names its design
     badge = "" if c["fit"] is None else ('<span class="ok">fits blade</span>' if c["fit"] else '<span class="no">needs wider sheet</span>')
     if c.get("rows"):
-        links = "".join(f'<div class="dl"><span class="rl">{esc(lab)}</span>' + "".join(f'<a download href="{esc(h)}">{esc(f)}</a>' for f, h in ls) + "</div>"
+        links = "".join(f'<div class="dl"><span class="rl">{esc(lab)}</span>' + "".join(f'<a download href="{esc(h)}" aria-label="{esc(f)}: {esc(full)}, {esc(lab.lower())}">{esc(f)}</a>' for f, h in ls) + "</div>"
                         for lab, ls in c["rows"])
     else:
-        links = '<div class="dl">' + "".join(f'<a download href="{esc(h)}">{esc(l)}</a>' for l, h in c["links"]) + "</div>"
-    q = esc((c["name"] + " " + " ".join(h for _, h in c["links"])).lower())
+        links = '<div class="dl">' + "".join(f'<a download href="{esc(h)}" aria-label="{esc(l)}: {esc(full)}">{esc(l)}</a>' for l, h in c["links"]) + "</div>"
+    words = [c["name"], tab, group, style, c.get("note") or "", "fits hacksaw blade" if c["fit"] else "", " ".join(h for _, h in c["links"])]
+    q = esc(re.sub(r"[-‑]", "", " ".join(words)).lower())          # the search box drops hyphens too: x-acto = xacto
     img = (f'<button class="img" data-big="{esc(c["thumb"])}" aria-label="Enlarge {esc(c["name"])}"><img loading="lazy" src="{esc(c["thumb"])}" alt=""></button>'
            if c["thumb"] else "")
+    n = len(re.findall("<a ", links))   # one button; site/download.js opens a pop-up with these files. A single file needs no pop-up
+    links = (f'<div class="files" hidden>{links}</div><button type="button" class="get" data-name="{esc(full)}" aria-label="Download {esc(full)}" aria-haspopup="dialog">Download</button>' if n > 1
+             else re.sub(r">(?:Download )?([^<>]+)</a>", r">Download \1</a>", links))
     if c.get("custom"):   # opens the Customise tab with this design loaded (shareable link)
-        links += f'<div class="dl"><a class="cust" href="#custom?{esc(c["custom"])}" data-ck="{esc(c["custom"])}">Customise this</a></div>'
+        links += f'<div class="dl"><a class="cust" href="#custom?{esc(c["custom"])}" data-ck="{esc(c["custom"])}" aria-label="Customise this: {esc(full)}">Customise this</a></div>'
     note = f'<p class="note">{esc(c["note"])}</p>' if c.get("note") else ""
     st = f' data-style="{c["style"]}"' if c.get("style") else ""
     return f'<article data-q="{q}"{st}>{img}<h3>{esc(c["name"])}</h3><p>{esc(c["size"])} {badge}</p>{note}<div class="dls">{links}</div></article>'
 
-CUSTOM = """<div class="custom"><form id="ck-form" onsubmit="return false"></form><div class="ck-out"><div class="ck-pin"><div class="ck-res"><p id="ck-info"></p><div class="dl"><a id="ck-svg" href="#">Download SVG</a><a id="ck-dxf" href="#">Download DXF</a><a id="ck-print" href="#">Print 1:1</a><a id="ck-submit" href="#" data-submit="__SUBMIT__">Submit to the library</a></div></div>
+CUSTOM = """<div class="custom"><form id="ck-form" onsubmit="return false"></form><div class="ck-out"><div class="ck-pin"><div class="ck-res"><p id="ck-info"></p><div class="dl"><button type="button" id="ck-get" class="get-b" aria-haspopup="dialog">Download or submit</button><a id="ck-submit" hidden href="#" data-submit="__SUBMIT__">Submit to the library</a></div></div>
 <p id="ck-warn"></p><div id="ck-view"></div></div><div id="ck-ol-slot" hidden></div>
 <p class="note">Built in your browser: mm 1:1, no kerf. Make a test piece first; custom shapes are only checked for size.</p></div></div>"""
 sections, tabs = [], []
 for key, title, intro in TABS:
     if key == "custom":
         if exists("site/customizer.js"):
-            tabs.append('<button data-tab="custom">Customise</button>')
-            sections.append('<section id="sec-custom" hidden><p class="intro">Design your own pick or tension bar (set the material, or draw or trace a freehand tip), then download the file. '
-                            'Go step by step, or tick "Show every setting" for every field on one page. '
-                            'Press "Customise this" on any design to start from that one; ↺ puts a field back to the design you started from.</p>' + CUSTOM.replace("__SUBMIT__", esc(SUBMIT_URL)) + '</section>')
+            tabs.append('<button data-tab="custom" class="cta">Customise</button>')
+            sections.append('<section id="sec-custom" hidden><p class="intro">Design a pick or tension bar step by step, or draw your own, then download the file.</p>' + CUSTOM.replace("__SUBMIT__", esc(SUBMIT_URL)) + '</section>')
         continue
     groups = [(chip, cards) for (k, chip), cards in T.items() if k == key and cards]
     if not groups:
         continue
-    n = sum(sum(1 for x in c if x.get("style") != "xacto") for _, c in groups)
+    n = sum(sum(1 for x in c if "flat" in (x.get("style") or "flat")) for _, c in groups)
     tabs.append(f'<button data-tab="{key}">{esc(title)} <small>{n}</small></button>')
-    count = lambda cards: sum(1 for c in cards if c.get("style") != "xacto")
+    count = lambda cards: sum(1 for c in cards if "flat" in (c.get("style") or "flat"))
     chips = "".join(f'<button data-chip="{i}">{esc(chip)} <small>{count(cards)}</small></button>' for i, (chip, cards) in enumerate(groups))
-    switch = ('<div class="switch" role="group" aria-label="Handle style"><button data-style="flat" class="on">Flat handle</button>'
-              '<button data-style="xacto">X-Acto / DIY-bar tang</button></div>') if key == "picks" else ""
-    body = "".join(f'<div class="group" data-group="{i}"><div class="grid">{"".join(card_html(c) for c in cards)}</div></div>'
+    switch = ('<div class="switch" role="group" aria-label="Handle style"><button data-style="flat" class="on" aria-pressed="true">Centred</button>'
+              '<button data-style="flush" aria-pressed="false">Flush with the bottom</button><button data-style="xacto" aria-pressed="false">X-Acto tang</button></div>') if key == "picks" else ""
+    few = key != "picks" and sum(len(c) for _, c in groups) <= 20        # a short tab shows everything under headings, no filter
+    head = lambda chip: f"<h2>{esc(chip)}</h2>" if few and len(groups) > 1 else f'<h2 class="found">{esc(title)} · {esc(chip)}</h2>'
+    chips = "" if few else f'<div class="chips" role="group" aria-label="{"Lock type" if key == "picks" else "Show"}">{chips}</div>'
+    body = "".join(f'<div class="group" data-group="{i}">{head(groups[i][0])}<div class="grid">{"".join(card_html(c, title, groups[i][0]) for c in cards)}</div></div>'
                    for i, (_, cards) in enumerate(groups))
-    sections.append(f'<section id="sec-{key}" data-style="flat" hidden><p class="intro">{esc(intro)}</p>{switch}<div class="chips">{chips}</div>{body}</section>')
+    sections.append(f'<section id="sec-{key}" data-style="flat" hidden><p class="intro">{esc(intro)}</p>{switch}{chips}{body}</section>')
 
-CSS = """
-*{box-sizing:border-box} html{color-scheme:dark} body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#e8ecef;background:#0d1114}
-header{position:sticky;top:0;z-index:2;background:#12171b;border-bottom:1px solid #243038;padding:14px 24px 0}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px} h1{font-size:19px;margin:0}
-.top input{flex:1;min-width:200px;max-width:360px;padding:7px 11px;font:inherit;color:inherit;background:#0d1114;border:1px solid #33424c;border-radius:8px}
-nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
-nav button{font:inherit;border:0;background:none;padding:9px 14px;border-bottom:3px solid transparent;cursor:pointer;color:#9aa7b0;white-space:nowrap}
-nav button.on{color:#fff;border-color:#ff5a5a;font-weight:600} small{color:#6f7d87;font-weight:400}
-main{max-width:1240px;margin:0 auto;padding:18px 24px 60px} .intro{color:#a9b5bd;margin:0 0 12px;max-width:920px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.chips button{font:inherit;font-size:14px;color:#cfd8de;border:1px solid #33424c;background:#151b20;border-radius:99px;padding:5px 13px;cursor:pointer}
-.chips button.on{background:#ff5a5a;color:#0d1114;border-color:#ff5a5a;font-weight:600} .chips button.on small{color:#4a1214}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-article{background:#151b20;border:1px solid #243038;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
-.img{height:84px;display:flex;align-items:center;justify-content:center;background:#0f1418;border:0;border-radius:6px;cursor:zoom-in;padding:3px}
-.img img{max-width:100%;max-height:78px} h3{font-size:14.5px;margin:6px 0 0} article p{margin:0;font-size:13px;color:#9aa7b0}
-.note{font-size:12px!important;color:#7d8b95!important} .ok{color:#6fd08c} .no{color:#ff8a8a}
-.dl{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:6px}
-.dl a{font-size:13px;font-weight:600;padding:3px 10px;border:1px solid #ff5a5a;border-radius:6px;background:#ff5a5a;color:#0d1114;text-decoration:none}
-.dl a:hover{background:#ff8080;border-color:#ff8080}
-.dl a.cust{background:none;color:#ff8080} .dl a.cust:hover{background:#2a1416;color:#ffb0b0}
-.dls{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding-top:6px} .dls .dl{margin:0;padding:0;align-items:center}
-.rl{min-width:74px;font-size:12px;color:#9aa7b0}
-.switch{display:inline-flex;border:1px solid #33424c;border-radius:9px;overflow:hidden;margin:0 0 12px}
-.switch button{font:inherit;font-size:14px;color:#cfd8de;background:#151b20;border:0;padding:6px 14px;cursor:pointer}
-.switch button.on{background:#ff5a5a;color:#0d1114;font-weight:600}
-section[data-style=flat] article[data-style=xacto],section[data-style=xacto] article[data-style=flat]{display:none}
-footer{max-width:1240px;margin:0 auto;padding:0 24px 30px;color:#7d8b95;font-size:13px}
-body.searching .chips,body.searching .intro{display:none}
-dialog{border:1px solid #243038;border-radius:12px;padding:16px;width:min(1200px,96vw);max-height:92vh;background:#151b20;color:inherit}
-dialog::backdrop{background:#000c} dialog img{width:100%;max-height:72vh;object-fit:contain;background:#0f1418;border-radius:8px}
-dialog .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px} dialog h3{margin:0}
-#sub-d{width:min(520px,94vw)} #sub-d form{display:flex;flex-direction:column;gap:10px;font-size:13px;color:#a9b5bd}
-#sub-d label{display:flex;flex-direction:column;gap:3px} #sub-d label.chk{flex-direction:row;align-items:flex-start;gap:8px}
-#sub-d input[type=text],#sub-d textarea{font:inherit;color:inherit;background:#0d1114;padding:6px 8px;border:1px solid #33424c;border-radius:6px}
-#sub-d .acts{display:flex;gap:8px;justify-content:flex-end} #sub-d .acts button{font:inherit;font-weight:600;border-radius:8px;padding:5px 14px;cursor:pointer;border:1px solid #ff5a5a;background:#ff5a5a;color:#0d1114}
-#sub-d .acts button[value=cancel]{background:none;color:#ff8080} #sub-d .msg{margin:0;color:#ffb454} #sub-d .msg:empty{display:none}
-dialog button.x{font:inherit;font-weight:600;color:#0d1114;border:1px solid #ff5a5a;background:#ff5a5a;border-radius:8px;padding:4px 12px;cursor:pointer}
-.custom{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:18px;align-items:start}
-#ck-form{display:flex;flex-direction:column;gap:6px;background:#151b20;border:1px solid #243038;border-radius:10px;padding:14px}
-#ck-form [hidden]{display:none!important}
-.ck-bar{display:flex;flex-direction:column;gap:10px;padding-bottom:10px;border-bottom:1px solid #243038}
-.ck-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:#a9b5bd} .ck-actions label{white-space:nowrap} .ck-actions #ck-reset{margin-left:auto}
-#ck-form details.grp{margin:8px 0 0;padding:10px 0 0;border-top:1px solid #243038;min-width:0}
-#ck-form details.grp>summary{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8a98a2;cursor:pointer;margin-bottom:8px}
-#ck-form .gb{display:flex;flex-direction:column;gap:8px}
-#ck-form .t .hint{color:#6f7d87;font-size:12px}
-#ck-form .f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#a9b5bd}
-#ck-form .f.chk{flex-direction:row;align-items:center;gap:8px}
-#ck-form .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-#ck-form .f .rs{flex:none;font:13px system-ui;line-height:1;color:#ff8080;background:none;border:1px solid #5a3a3d;border-radius:5px;padding:2px 6px;cursor:pointer}
-#ck-form .f .rs:hover{color:#0d1114;background:#ff8080;border-color:#ff8080} #ck-form .f .rs.same{opacity:.25} #ck-form .f.chk .rs{margin-left:auto}
-#ck-form .row{display:flex;align-items:center;gap:8px}
-#ck-form .row input[type=range]{flex:1;min-width:0;accent-color:#ff5a5a}
-#ck-form .row input[type=number]{width:72px;flex:none}
-#ck-form .u{color:#6f7d87;font-size:12px;width:26px;flex:none}
-#ck-form input,#ck-form select{font:inherit;color:inherit;background:#0d1114;padding:5px 8px;border:1px solid #33424c;border-radius:6px}
-#ck-form input[type=range]{padding:0;border:0;background:none}
-#ck-form input[type=checkbox]{padding:0}
-#ck-form button{font:inherit;font-size:13px;font-weight:600;color:#0d1114;background:#ff5a5a;border:1px solid #ff5a5a;border-radius:6px;padding:3px 12px;cursor:pointer}
-#ck-form button:hover{background:#ff8080;border-color:#ff8080}
-#ck-form button#ck-reset{background:none;color:#ff8080;border-color:#5a3a3d} #ck-form button#ck-reset:hover{background:#2a1416;color:#ffb0b0}
-#ck-canvas{width:100%;height:auto;aspect-ratio:500/120;border:1px solid #33424c;border-radius:6px;cursor:crosshair;touch-action:none}
-.ck-draw-btns{display:flex;gap:6px}
-#ck-warn{color:#ffb454;font-size:13px;margin:8px 0 0} #ck-warn:empty{display:none}
-.ck-res{position:sticky;top:0;z-index:1;background:#151b20;margin:0 -14px 8px;padding:12px 14px 8px;border-bottom:1px solid #243038;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
-.ck-res #ck-info{margin:0;font-size:13px} .ck-res .dl{margin:0;padding:0}
-.ck-out{align-self:stretch;display:flex;flex-direction:column;gap:12px;min-width:0}
-.ck-out>.note{margin:0}
-.ck-pin{position:sticky;top:calc(var(--hdr,112px) + 10px);z-index:3;background:#151b20;border:1px solid #243038;border-radius:10px;padding:0 14px 12px;max-height:calc(100vh - var(--hdr,112px) - 20px);overflow:auto;box-shadow:0 8px 18px -10px #000}
-@media(min-width:801px){.custom.ol{grid-template-rows:auto auto 1fr}.custom.ol .ck-out{display:contents}.custom.ol #ck-form{grid-column:1;grid-row:2}.custom.ol .ck-pin{grid-column:1;grid-row:1;align-self:start}.custom.ol #ck-ol-slot,.custom.ol .ck-out>.note{grid-column:2}.custom.ol #ck-ol-slot{grid-row:1/span 3}.custom.ol .ck-res .dl a{font-size:12px;padding:2px 8px}}  /* outline: the preview pins at the top of the left column, above the steps and beside the editor */
-.ck-pin .ck-hide{font:inherit;font-size:12px;background:none;color:#8a98a2;border:1px solid #33424c;border-radius:6px;padding:2px 8px;cursor:pointer}
-.ck-pin.min #ck-view,.ck-pin.min #ck-warn{display:none}
-#ck-form .lim{font-size:12px;color:#ffb454} #ck-form .lim:empty{display:none}
-/* nothing in the form may be wider than the column (a long preset name or outline text used to push it past a phone screen) */
-#ck-form{min-width:0;max-width:100%;box-sizing:border-box} #ck-form select,#ck-form input,#ck-form textarea{max-width:100%;min-width:0;box-sizing:border-box}
-#ck-form .f,#ck-form .row,#ck-form .hd,#ck-form details,#ck-form .gb{min-width:0;max-width:100%}
-#ck-ol-slot{background:#151b20;border:1px solid #243038;border-radius:10px;padding:14px;min-width:0}
-#ck-ol-slot[hidden]{display:none}
-#ck-view .cap{margin:10px 0 4px;font-size:12px;color:#6f7d87}
-#ck-view svg{width:100%;height:auto;max-height:320px;background:#0f1418;border-radius:6px}
-.custom.ol #ck-view svg{max-height:24vh}
-/* phone: the result is a compact strip under the header; the editor and the form scroll below it */
-@media(max-width:800px){.custom{display:flex;flex-direction:column;gap:12px}.ck-out{display:contents}.ck-pin{order:-2;top:var(--hdr,112px);max-height:42vh;padding:0 10px 8px;border-radius:0 0 10px 10px}
- #ck-ol-slot{order:-1;padding:10px}.ck-out>.note{order:2}.ck-res{margin:0 -10px 6px;padding:8px 10px 6px}.ck-res .dl a{font-size:12px;padding:2px 8px}
- #ck-view svg{max-height:17vh}.custom.ol #ck-view svg{max-height:14vh}#ck-view .cap,#ck-view svg.cu{display:none}
- /* outline mode: the preview is a compact strip fixed to the bottom of the screen, so it never covers the editor toolbar or canvas */
- .custom.ol{padding-bottom:calc(25vh + 16px)}.custom.ol:has(.ck-pin.min){padding-bottom:70px}
- .custom.ol .ck-pin{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;max-height:25vh;border-radius:10px 10px 0 0;box-shadow:0 -8px 18px -10px #000}
- .custom.ol #ck-view svg{max-height:9vh}}
-/* step layout (site/customizer.js): step strip, panels, Advanced, short labels with a "?", reset buttons on hover */
-.ck-mode{display:flex;justify-content:flex-end;font-size:13px;color:#a9b5bd}
-.ck-mode label{display:flex;align-items:center;gap:6px;cursor:pointer}
-#ck-form:not(.ck-wiz) .ck-steps,#ck-form:not(.ck-wiz) .ck-panels,#ck-form:not(.ck-wiz) .ck-nav,#ck-form.ck-wiz .ck-bar{display:none}
-.ck-steps{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:10px;border-bottom:1px solid #243038}
-#ck-form .ck-steps button{background:none;color:#9aa7b0;border:1px solid #33424c;border-radius:99px;padding:3px 10px;font-weight:600}
-#ck-form .ck-steps button .n{color:#6f7d87;font-weight:400}
-#ck-form .ck-steps button.on{background:#ff5a5a;color:#0d1114;border-color:#ff5a5a} #ck-form .ck-steps button.on .n{color:#4a1214}
-#ck-form .ck-steps button:hover:not(.on){background:#2a1416;color:#ffb0b0}
-.ck-step{display:flex;flex-direction:column;gap:8px}
-.ck-step h2{font-size:16px;margin:4px 0 0} .ck-intro{font-size:13px;color:#8a98a2;margin:0}
-.ck-main,.ck-advb{display:flex;flex-direction:column;gap:8px}
-#ck-form details.ck-advd{border-top:1px solid #243038;padding-top:8px;margin-top:4px}
-#ck-form details.ck-advd>summary{font-size:12px;font-weight:600;color:#8a98a2;cursor:pointer;margin-bottom:8px}
-.ck-nav{display:flex;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid #243038}
-#ck-form .ck-nav button{padding:6px 14px}
-#ck-form .ck-nav #ck-back{background:none;color:#ff8080;border-color:#5a3a3d} #ck-form .ck-nav #ck-next{margin-left:auto}
-#ck-form button:disabled{opacity:.35;cursor:default}
-.ck-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#ck-form .ck-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#0f1418;color:#e8ecef;border:1px solid #33424c;border-radius:8px;padding:9px 10px;font-weight:400}
-#ck-form .ck-card b{font-size:14px} #ck-form .ck-card span{font-size:12px;color:#8a98a2}
-#ck-form .ck-card:hover{background:#1c1416;border-color:#ff8080} #ck-form .ck-card.on{border-color:#ff5a5a;background:#2a1416;box-shadow:inset 0 0 0 1px #ff5a5a}
-.ck-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:330px;overflow:auto;padding:2px}
-#ck-form .ck-pre{display:flex;flex-direction:column;gap:3px;background:#0f1418;color:#cfd8de;border:1px solid #243038;border-radius:6px;padding:4px;font-weight:400;font-size:11px;line-height:1.2}
-#ck-form .ck-pre .th{display:block;height:26px} #ck-form .ck-pre .th svg{width:100%;height:26px;display:block}
-#ck-form .ck-pre:hover{border-color:#ff8080;background:#1c1416} #ck-form .ck-pre.on{border-color:#ff5a5a;background:#2a1416}
-.ck-xbtns{display:flex;flex-wrap:wrap;gap:6px} #ck-form .ck-xbtns button{padding:6px 12px}
-.ck-check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
-.ck-check b{display:inline-block;width:16px} .ck-check .ok b{color:#6fd08c} .ck-check .no{color:#ff8a8a} .ck-check .nb{color:#ffb454}
-#ck-photo-host{margin:0}
-#ck-form .hd{justify-content:flex-start} #ck-form .hd .rs{margin-left:auto}
-#ck-form .ls{display:none} #ck-form.ck-wiz .ls{display:inline} #ck-form.ck-wiz .ll{display:none}
-#ck-form button.qm{flex:none;width:18px;height:18px;padding:0;border-radius:50%;font-size:11px;line-height:16px;background:none;color:#8a98a2;border:1px solid #33424c}
-#ck-form button.qm:hover{color:#0d1114;background:#8a98a2;border-color:#8a98a2}
-#ck-form:not(.ck-wiz) .qm{display:none}
-#ck-form .f .exp{margin:0;font-size:12px;color:#8a98a2}
-#ck-form.ck-wiz .f .rs{opacity:0;transition:opacity .15s} #ck-form.ck-wiz .f:hover .rs:not(.same),#ck-form.ck-wiz .f:focus-within .rs:not(.same){opacity:1}
-#ck-form.ck-wiz .f .rs.same{pointer-events:none}
-@media(hover:none){#ck-form.ck-wiz .f .rs:not(.same){opacity:1}}
-#ck-ol-wrap .ck-tb-main{align-items:center}
-#ck-ol-wrap details.ck-more>summary{cursor:pointer;color:#8a98a2;font-size:12px;padding:2px 0 6px}
-"""
+CSS = (ROOT / "site/library.css").read_text(encoding="utf-8")
 JS = """
 const $=s=>document.querySelectorAll(s);
-const setHdr=()=>document.documentElement.style.setProperty('--hdr',document.querySelector('header').offsetHeight+'px');setHdr();addEventListener('resize',setHdr);
-function tab(k){$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));$('main section').forEach(s=>s.hidden=s.id!=='sec-'+k);
- const sec=document.getElementById('sec-'+k);if(sec&&sec.querySelector('.chips')&&!sec.querySelector('.chips .on'))chip(sec,0);if(location.hash.slice(1).split('?')[0]!==k)history.replaceState(null,'','#'+k)}
-function chip(sec,i){sec.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',+b.dataset.chip===+i));
+const setHdr=()=>{const n=document.querySelector('nav');document.documentElement.style.setProperty('--hdr',(getComputedStyle(n).position==='sticky'?n.offsetHeight:0)+'px')};addEventListener('resize',setHdr);
+function tab(k,push){document.body.dataset.tab=k;setHdr();const on=document.querySelector('nav [data-tab="'+k+'"]');if(on){const w=on.parentNode;w.scrollTo({left:on.offsetLeft-w.clientWidth/2+on.offsetWidth/2})}$('nav button').forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});$('main section').forEach(s=>s.hidden=s.id!=='sec-'+k);
+ const sec=document.getElementById('sec-'+k);if(sec&&sec.querySelector('.chips')&&!sec.querySelector('.chips .on'))chip(sec,0);if(location.hash.slice(1).split('?')[0]!==k)history[push?'pushState':'replaceState'](null,'','#'+k);if(k==='custom'&&window.ckShown)ckShown()}
+function chip(sec,i){sec.querySelectorAll('.chips button').forEach(b=>{const on=+b.dataset.chip===+i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  sec.querySelectorAll('.group').forEach(g=>g.hidden=+g.dataset.group!==+i)}
-$('nav button').forEach(b=>b.onclick=()=>{q.value='';q.oninput();tab(b.dataset.tab)});
+$('nav button').forEach(b=>b.onclick=()=>{q.value='';q.oninput();tab(b.dataset.tab,true);scrollTo(0,0)});
+// Back and Forward move between tabs (site/customizer.js reloads the design in a #custom? address)
+addEventListener('popstate',()=>{const h=location.hash.slice(1).split('?')[0]||'picks';if(document.getElementById('sec-'+h)){q.value='';q.oninput();tab(h)}});
 $('.chips button').forEach(b=>b.onclick=()=>chip(b.closest('section'),b.dataset.chip));
 $('.switch button').forEach(b=>b.onclick=()=>{const sec=b.closest('section');sec.dataset.style=b.dataset.style;
- sec.querySelectorAll('.switch button').forEach(x=>x.classList.toggle('on',x===b))});
+ sec.querySelectorAll('.switch button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
+ // chips count the cards of this style; a group without any is not offered
+ const st=b.dataset.style;let first=null;sec.querySelectorAll('.chips button').forEach(c=>{const g=sec.querySelector('.group[data-group="'+c.dataset.chip+'"]');
+  const n=[...g.querySelectorAll('article')].filter(a=>!a.dataset.style||a.dataset.style.split(' ').includes(st)).length;c.querySelector('small').textContent=n;c.hidden=!n;if(n&&!first)first=c});
+ const cur=sec.querySelector('.chips .on');if((!cur||cur.hidden)&&first)chip(sec,first.dataset.chip)});
 $('button.img').forEach(b=>b.onclick=()=>{const a=b.closest('article');document.getElementById('big-t').textContent=a.querySelector('h3').textContent;
  document.getElementById('big-i').src=b.dataset.big;document.getElementById('big-d').innerHTML=a.querySelector('.dls').innerHTML;big.showModal()});
+document.querySelector('header form').onsubmit=e=>{e.preventDefault();q.blur()};
 big.onclick=e=>{if(e.target===big)big.close()};
 document.addEventListener('click',e=>{const a=e.target.closest('a.cust');if(!a||!window.ckLoad)return;e.preventDefault();
- if(big.open)big.close();q.value='';q.oninput();history.replaceState(null,'','#custom?'+a.dataset.ck);window.ckLoad(a.dataset.ck);tab('custom');scrollTo(0,0)});
-q.oninput=()=>{const v=q.value.toLowerCase().trim();document.body.classList.toggle('searching',!!v);
+ if(big.open)big.close();q.value='';q.oninput();history.pushState(null,'','#custom?'+a.dataset.ck);window.ckLoad(a.dataset.ck);tab('custom');scrollTo(0,0)});
+q.oninput=()=>{const v=q.value.toLowerCase().replace(/[-‑]/g,'').trim();document.body.classList.toggle('searching',!!v);
  if(!v){const k=(document.querySelector('nav .on')||{dataset:{}}).dataset.tab||'picks';$('main section').forEach(s=>s.hidden=s.id!=='sec-'+k);
-  $('main section').forEach(s=>{if(s.querySelector('.chips'))chip(s,(s.querySelector('.chips .on')||{dataset:{chip:0}}).dataset.chip)});$('article').forEach(a=>a.hidden=false);return}
+  $('main section').forEach(s=>{if(s.querySelector('.chips'))chip(s,(s.querySelector('.chips .on')||{dataset:{chip:0}}).dataset.chip)});$('article').forEach(a=>a.hidden=false);none.hidden=found.hidden=true;return}
  $('main section').forEach(s=>s.hidden=s.id==='sec-custom');$('.group').forEach(g=>g.hidden=false);
- $('article').forEach(a=>a.hidden=!a.dataset.q.includes(v))};
+ $('article').forEach(a=>a.hidden=!v.split(/\\s+/).every(w=>a.dataset.q.includes(w)));
+ $('.group').forEach(g=>g.hidden=!g.querySelector('article:not([hidden])'));const n=$('article:not([hidden])').length,t=q.value.trim();
+ found.hidden=none.hidden=false;found.textContent=n?n+(n===1?' design':' designs')+' for “'+t+'”':'No designs match “'+t+'”';none.hidden=!!n};
+document.getElementById('clear').onclick=()=>{q.value='';q.oninput();q.focus()};
 const p=new URLSearchParams(location.search),h=location.hash.slice(1).split('?')[0];
 const legacy={corbeau:'picks',knife:'picks',tension:'tension'}[p.get('family')]||({wood:'handles',cases:'handles'}[p.get('view')]||p.get('view'));
 const start=document.getElementById('sec-'+h)?h:(legacy&&document.getElementById('sec-'+legacy)?legacy:'picks');
 $('main section').forEach(s=>{if(s.querySelector('.chips'))chip(s,0)});tab(start);
 """
-page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta name="color-scheme" content="dark"><title>Lockpick fabrication library</title><style>' + CSS + '</style></head><body>'
-        '<header><div class="top"><h1>Lockpick fabrication library</h1><input id="q" type="search" placeholder="Search everything, e.g. wafer, hook, comb, U-bar"></div>'
-        '<nav>' + "".join(tabs) + '</nav></header><main>' + "".join(sections) + '</main>'
-        '<dialog id="big"><div class="bar"><h3 id="big-t"></h3><button class="x" onclick="big.close()">Close ✕</button></div><img id="big-i" alt=""><div class="dls" id="big-d"></div></dialog>'
-        '<footer>All files are 1:1 millimetre templates for laser or CNC cutting, printing, or cutting and filing by hand. Import at 100 % (never “fit to bed” or “fit to page”), no kerf offset. '
-        'Red / layer CUT = cut line. Blue / layer REFERENCE-DO-NOT-CUT = guide only. Cut or print the fit tests first. Only use these tools on locks you own or have permission to pick.</footer>'
-        + "".join(f'<script src="site/{n}.js"></script>' for n in ("trace-image", "freehand", "customizer", "submit") if exists(f"site/{n}.js")) + '<script>' + JS + '</script></body></html>')
+# words people search for: they are in the title, the heading and the text, not in a hidden list
+TITLE = "Lockpick templates: free SVG, DXF and PDF cut files"
+DESC = ("Free lockpick templates and tension tool templates as SVG, DXF and print-ready PDF files, for laser cutting, CNC or filing by hand. "
+        "Hooks, rakes, half-diamonds, combs and handles, plus a lockpick designer in the browser.")
+PUBLIC = ARGS.page != "INDEX.html"
+SITE_URL = "https://theriseandfallofitall.github.io/lockpick-laser-templates/"
+meta = ""
+if PUBLIC:
+    ld = {"@context": "https://schema.org", "@type": "Dataset", "name": "Lockpick templates", "description": DESC, "url": SITE_URL, "isAccessibleForFree": True,
+          "license": "https://creativecommons.org/licenses/by/4.0/", "keywords": ["lockpick templates", "lock pick templates", "lockpick SVG", "lockpick DXF", "tension tool template", "laser cut lock picks", "lockpicking"]}
+    meta = (f'<link rel="canonical" href="{SITE_URL}"><meta property="og:type" content="website"><meta property="og:title" content="{esc(TITLE)}">'
+            f'<meta property="og:description" content="{esc(DESC)}"><meta property="og:url" content="{SITE_URL}"><meta property="og:image" content="{SITE_URL}docs/screenshot.png">'
+            f'<meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{json.dumps(ld)}</script>')
+page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+        f'<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0a0b"><title>{esc(TITLE)}</title><meta name="description" content="{esc(DESC)}">{meta}<style>' + CSS + '</style></head><body>'
+        '<header class="wrap"><form class="top" role="search"><div><h1>Lockpick templates</h1><p class="tag">Free lockpick SVG, DXF and PDF files to laser cut, print or file by hand, all at 1:1 in millimetres.</p></div>'
+        '<input id="q" type="search" aria-label="Search every design" placeholder="Search: wafer, hook, comb, U-bar"></form></header>'
+        '<nav aria-label="Library"><div class="wrap">' + "".join(tabs) + '</div></nav><main><p id="found" role="status" hidden></p>' + "".join(sections) + '<p id="none" hidden>Try a shorter word, such as hook, rake or tension. <button type="button" id="clear">Clear search</button></p></main>'
+        '<dialog id="big" aria-labelledby="big-t"><div class="bar"><h3 id="big-t"></h3><button class="x" onclick="big.close()">Close</button></div><img id="big-i" alt=""><div class="dls" id="big-d"></div></dialog>'
+        '<footer><p>These lockpick templates are 1:1 in millimetres. Import at 100 % (never “fit to bed” or “fit to page”), no kerf offset. '
+        'Red / layer CUT = cut line. Blue / layer REFERENCE-DO-NOT-CUT = guide only. Cut or print the fit tests first. Only use these tools on locks you own or have permission to pick.</p></footer>'
+        + "".join(f'<script src="site/{n}.js"></script>' for n in ("download", "trace-image", "freehand", "customizer", "submit") if exists(f"site/{n}.js")) + '<script>' + JS + '</script></body></html>')
 (ROOT / ARGS.page).write_text(page, encoding="utf-8")
 for old in [p for p in THUMBS.glob("*.svg") if p.name not in MADE]:
     old.unlink()

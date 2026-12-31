@@ -1261,6 +1261,978 @@
   ]
  },
  {
+  "id": "hook-short__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 122.17,
+  "height_mm": 9.0,
+  "area_mm2": 681.493,
+  "files": [
+   "generated/other-lock-picks/hook-short__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-short__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-short__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-short__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Short hook. The first pick to learn single-pin picking with: lifts one pin at a time.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-medium__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 122.457,
+  "height_mm": 9.0,
+  "area_mm2": 682.662,
+  "files": [
+   "generated/other-lock-picks/hook-medium__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-medium__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-medium__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-medium__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Medium hook. Reaches a pin set higher than its neighbours.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-deep__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 122.707,
+  "height_mm": 9.0,
+  "area_mm2": 684.029,
+  "files": [
+   "generated/other-lock-picks/hook-deep__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-deep__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-deep__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-deep__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Deep hook. Reaches a high pin at the back past low pins in front of it.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-offset__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 123.206,
+  "height_mm": 9.0,
+  "area_mm2": 682.912,
+  "files": [
+   "generated/other-lock-picks/hook-offset__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-offset__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-offset__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-offset__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Offset hook. The tip leans forward, so it reaches over a low pin onto the next one.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-swept-1.2__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 123.008,
+  "height_mm": 9.0,
+  "area_mm2": 681.425,
+  "files": [
+   "generated/other-lock-picks/hook-swept-1.2__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-swept-1.2__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-swept-1.2__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-swept-1.2__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Swept hook, 1.2 mm tall. The shaft curves up in one smooth bend. Taller ones reach higher pins.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-swept-1.6__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 123.328,
+  "height_mm": 9.0,
+  "area_mm2": 681.983,
+  "files": [
+   "generated/other-lock-picks/hook-swept-1.6__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-swept-1.6__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-swept-1.6__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-swept-1.6__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Swept hook, 1.6 mm tall. The shaft curves up in one smooth bend. Taller ones reach higher pins.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-swept-2.0__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 123.648,
+  "height_mm": 9.0,
+  "area_mm2": 682.559,
+  "files": [
+   "generated/other-lock-picks/hook-swept-2.0__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-swept-2.0__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-swept-2.0__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-swept-2.0__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Swept hook, 2 mm tall. The shaft curves up in one smooth bend. Taller ones reach higher pins.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-swept-2.5__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 124.049,
+  "height_mm": 9.0,
+  "area_mm2": 683.29,
+  "files": [
+   "generated/other-lock-picks/hook-swept-2.5__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-swept-2.5__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-swept-2.5__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-swept-2.5__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Swept hook, 2.5 mm tall. The shaft curves up in one smooth bend. Taller ones reach higher pins.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-swept-3.0__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 124.449,
+  "height_mm": 9.0,
+  "area_mm2": 684.004,
+  "files": [
+   "generated/other-lock-picks/hook-swept-3.0__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-swept-3.0__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-swept-3.0__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-swept-3.0__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Swept hook, 3 mm tall. The shaft curves up in one smooth bend. Taller ones reach higher pins.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-swept-3.5__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 124.849,
+  "height_mm": 9.0,
+  "area_mm2": 684.749,
+  "files": [
+   "generated/other-lock-picks/hook-swept-3.5__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-swept-3.5__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-swept-3.5__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-swept-3.5__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Swept hook, 3.5 mm tall. The shaft curves up in one smooth bend. Taller ones reach higher pins.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-swept-4.0__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 125.249,
+  "height_mm": 9.0,
+  "area_mm2": 685.507,
+  "files": [
+   "generated/other-lock-picks/hook-swept-4.0__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-swept-4.0__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-swept-4.0__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-swept-4.0__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Swept hook, 4 mm tall. The shaft curves up in one smooth bend. Taller ones reach higher pins.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "hook-swept-5.0__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 126.049,
+  "height_mm": 9.0,
+  "area_mm2": 687.017,
+  "files": [
+   "generated/other-lock-picks/hook-swept-5.0__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/hook-swept-5.0__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/hook-swept-5.0__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/hook-swept-5.0__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Swept hook, 5 mm tall. The shaft curves up in one smooth bend. Taller ones reach higher pins.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "half-diamond-small__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 123.805,
+  "height_mm": 9.0,
+  "area_mm2": 684.437,
+  "files": [
+   "generated/other-lock-picks/half-diamond-small__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/half-diamond-small__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/half-diamond-small__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/half-diamond-small__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Small half-diamond. Single pins in tight keyways, and gentle raking.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "half-diamond-medium__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 124.545,
+  "height_mm": 9.0,
+  "area_mm2": 686.656,
+  "files": [
+   "generated/other-lock-picks/half-diamond-medium__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/half-diamond-medium__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/half-diamond-medium__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/half-diamond-medium__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Medium half-diamond. The all-round shape: single pins, raking, wafer locks.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "half-diamond-large__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 125.655,
+  "height_mm": 9.0,
+  "area_mm2": 690.548,
+  "files": [
+   "generated/other-lock-picks/half-diamond-large__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/half-diamond-large__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/half-diamond-large__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/half-diamond-large__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Large half-diamond. Easier to feel on wide keyways and wafer locks.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "half-diamond-deep__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 125.365,
+  "height_mm": 9.0,
+  "area_mm2": 691.178,
+  "files": [
+   "generated/other-lock-picks/half-diamond-deep__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/half-diamond-deep__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/half-diamond-deep__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/half-diamond-deep__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Steep half-diamond. Steeper sides reach a higher pin than the medium one.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "rake-bogota-2__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 129.45,
+  "height_mm": 9.0,
+  "area_mm2": 690.754,
+  "files": [
+   "generated/other-lock-picks/rake-bogota-2__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/rake-bogota-2__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/rake-bogota-2__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/rake-bogota-2__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Bogota, two humps. Rock it up and down while pulling out slowly.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "rake-bogota-3__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 133.95,
+  "height_mm": 9.0,
+  "area_mm2": 696.998,
+  "files": [
+   "generated/other-lock-picks/rake-bogota-3__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/rake-bogota-3__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/rake-bogota-3__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/rake-bogota-3__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Bogota, three humps. As the two-hump one, covers more pins at once.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "rake-snake__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 132.448,
+  "height_mm": 9.0,
+  "area_mm2": 693.825,
+  "files": [
+   "generated/other-lock-picks/rake-snake__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/rake-snake__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/rake-snake__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/rake-snake__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Snake rake. Waves up and down; scrub it in and out with light tension.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "rake-city__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 132.495,
+  "height_mm": 9.0,
+  "area_mm2": 712.794,
+  "files": [
+   "generated/other-lock-picks/rake-city__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/rake-city__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/rake-city__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/rake-city__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "City rake (L-rake). Shaped like a key's cuts; rock it to set several pins at once.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "rake-triple-peak__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 128.489,
+  "height_mm": 9.0,
+  "area_mm2": 700.078,
+  "files": [
+   "generated/other-lock-picks/rake-triple-peak__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/rake-triple-peak__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/rake-triple-peak__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/rake-triple-peak__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "pin tumbler",
+  "handle": "full-handle-flush",
+  "note": "Triple-peak rake. Three sharp peaks; rock it while easing it out.",
+  "shaft_mm": 1.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "wafer-half-ball__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 127.2,
+  "height_mm": 9.0,
+  "area_mm2": 701.505,
+  "files": [
+   "generated/other-lock-picks/wafer-half-ball__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/wafer-half-ball__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/wafer-half-ball__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/wafer-half-ball__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "wafer",
+  "handle": "full-handle-flush",
+  "note": "Half-ball. For wafer locks (desks, cabinets, cars); also lifts single pins.",
+  "shaft_mm": 1.4,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "wafer-single-ball__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 127.8,
+  "height_mm": 9.0,
+  "area_mm2": 705.679,
+  "files": [
+   "generated/other-lock-picks/wafer-single-ball__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/wafer-single-ball__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/wafer-single-ball__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/wafer-single-ball__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "wafer",
+  "handle": "full-handle-flush",
+  "note": "Ball. Rides over wafers without catching; rock it in and out.",
+  "shaft_mm": 1.4,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "wafer-double-ball__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 130.6,
+  "height_mm": 9.0,
+  "area_mm2": 711.433,
+  "files": [
+   "generated/other-lock-picks/wafer-double-ball__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/wafer-double-ball__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/wafer-double-ball__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/wafer-double-ball__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "wafer",
+  "handle": "full-handle-flush",
+  "note": "Double ball (snowman). Rocks two wafers at a time.",
+  "shaft_mm": 1.4,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "wafer-zigzag-rake__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 133.751,
+  "height_mm": 9.0,
+  "area_mm2": 723.511,
+  "files": [
+   "generated/other-lock-picks/wafer-zigzag-rake__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/wafer-zigzag-rake__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/wafer-zigzag-rake__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/wafer-zigzag-rake__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "wafer",
+  "handle": "full-handle-flush",
+  "note": "Zig-zag rake for wafer locks.",
+  "shaft_mm": 1.4,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "wafer-wide-rocker__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 130.6,
+  "height_mm": 9.0,
+  "area_mm2": 716.833,
+  "files": [
+   "generated/other-lock-picks/wafer-wide-rocker__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/wafer-wide-rocker__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/wafer-wide-rocker__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/wafer-wide-rocker__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "wafer",
+  "handle": "full-handle-flush",
+  "note": "Wide rocker. Two tall humps for rocking wafer locks.",
+  "shaft_mm": 1.6,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "warded-L-4.0__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 115.0,
+  "height_mm": 9.0,
+  "area_mm2": 723.929,
+  "files": [
+   "generated/other-lock-picks/warded-L-4.0__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/warded-L-4.0__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/warded-L-4.0__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/warded-L-4.0__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "warded",
+  "handle": "full-handle-flush",
+  "note": "Warded pick, L shape, 4.0 mm bit. For cheap warded padlocks: the bit reaches round the wards to the catch.",
+  "shaft_mm": 2.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "warded-L-5.5__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 115.0,
+  "height_mm": 9.0,
+  "area_mm2": 726.928,
+  "files": [
+   "generated/other-lock-picks/warded-L-5.5__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/warded-L-5.5__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/warded-L-5.5__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/warded-L-5.5__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "warded",
+  "handle": "full-handle-flush",
+  "note": "Warded pick, L shape, 5.5 mm bit.",
+  "shaft_mm": 2.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "warded-L-6.8__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 115.0,
+  "height_mm": 9.0,
+  "area_mm2": 729.529,
+  "files": [
+   "generated/other-lock-picks/warded-L-6.8__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/warded-L-6.8__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/warded-L-6.8__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/warded-L-6.8__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "warded",
+  "handle": "full-handle-flush",
+  "note": "Warded pick, L shape, 6.8 mm bit.",
+  "shaft_mm": 2.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "warded-T-2.5__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 115.0,
+  "height_mm": 9.0,
+  "area_mm2": 725.948,
+  "files": [
+   "generated/other-lock-picks/warded-T-2.5__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/warded-T-2.5__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/warded-T-2.5__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/warded-T-2.5__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "warded",
+  "handle": "full-handle-flush",
+  "note": "Warded pick, T shape, 2.5 mm bit each side.",
+  "shaft_mm": 2.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "warded-T-3.5__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 115.0,
+  "height_mm": 9.2,
+  "area_mm2": 729.937,
+  "files": [
+   "generated/other-lock-picks/warded-T-3.5__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/warded-T-3.5__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/warded-T-3.5__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/warded-T-3.5__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "warded",
+  "handle": "full-handle-flush",
+  "note": "Warded pick, T shape, 3.5 mm bit each side.",
+  "shaft_mm": 2.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.7
+   ],
+   [
+    51.0,
+    5.7
+   ]
+  ]
+ },
+ {
+  "id": "lever-lifter-hook-3.5__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 146.591,
+  "height_mm": 9.0,
+  "area_mm2": 773.618,
+  "files": [
+   "generated/other-lock-picks/lever-lifter-hook-3.5__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/lever-lifter-hook-3.5__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/lever-lifter-hook-3.5__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/lever-lifter-hook-3.5__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "lever (mortice)",
+  "handle": "full-handle-flush",
+  "note": "Lever lifter, 3.5 mm. For UK lever mortice locks: lifts one lever at a time. Use with a curtain wrench.",
+  "shaft_mm": 2.0,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "lever-lifter-hook-5.0__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 146.722,
+  "height_mm": 9.0,
+  "area_mm2": 776.056,
+  "files": [
+   "generated/other-lock-picks/lever-lifter-hook-5.0__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/lever-lifter-hook-5.0__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/lever-lifter-hook-5.0__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/lever-lifter-hook-5.0__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "lever (mortice)",
+  "handle": "full-handle-flush",
+  "note": "Lever lifter, 5.0 mm. For levers that sit higher.",
+  "shaft_mm": 2.0,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "lever-curtain-wrench-6__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 143.5,
+  "height_mm": 9.0,
+  "area_mm2": 799.629,
+  "files": [
+   "generated/other-lock-picks/lever-curtain-wrench-6__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/lever-curtain-wrench-6__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/lever-curtain-wrench-6__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/lever-curtain-wrench-6__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "lever (mortice)",
+  "handle": "full-handle-flush",
+  "note": "Curtain wrench, 6 mm bit. The tension tool for lever locks: it turns the bolt stump. Check the bit fits your keyhole.",
+  "shaft_mm": 2.2,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
+  "id": "lever-curtain-wrench-8__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 143.5,
+  "height_mm": 10.2,
+  "area_mm2": 806.629,
+  "files": [
+   "generated/other-lock-picks/lever-curtain-wrench-8__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/lever-curtain-wrench-8__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/lever-curtain-wrench-8__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/lever-curtain-wrench-8__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "lever (mortice)",
+  "handle": "full-handle-flush",
+  "note": "Curtain wrench, 8 mm bit.",
+  "shaft_mm": 2.2,
+  "holes_mm": [
+   [
+    16.0,
+    6.7
+   ],
+   [
+    51.0,
+    6.7
+   ]
+  ]
+ },
+ {
+  "id": "dimple-flat-flag__full-handle-flush",
+  "family": "other-lock-picks",
+  "length_mm": 128.0,
+  "height_mm": 9.0,
+  "area_mm2": 712.147,
+  "files": [
+   "generated/other-lock-picks/dimple-flat-flag__full-handle-flush__holes-3.40mm-at-15-50.svg",
+   "generated/other-lock-picks/dimple-flat-flag__full-handle-flush__holes-3.40mm-at-15-50.dxf",
+   "generated/other-lock-picks/dimple-flat-flag__full-handle-flush__no-holes.svg",
+   "generated/other-lock-picks/dimple-flat-flag__full-handle-flush__no-holes.dxf"
+  ],
+  "lock_type": "dimple",
+  "handle": "full-handle-flush",
+  "note": "Dimple pick blank. Bend the end 90\u00b0 at the two notches to make a 2.0 \u00d7 2.5 mm flag.",
+  "shaft_mm": 1.6,
+  "holes_mm": [
+   [
+    16.0,
+    5.5
+   ],
+   [
+    51.0,
+    5.5
+   ]
+  ]
+ },
+ {
   "id": "hook-short__xacto",
   "family": "other-lock-picks",
   "length_mm": 66.171,

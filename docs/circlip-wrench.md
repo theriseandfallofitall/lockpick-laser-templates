@@ -6,16 +6,16 @@ The layout follows the Sparrows Gut Wrench, designed by Lock Noob ([video](https
 
 ## Sizes
 
-No maker's dimensions were found. The shape was measured from the video's title photo and scaled to a length of 127 mm (5 in), which is an assumption. At that scale the serrated scoop comes out at Ø17, the body of a euro cylinder, and the large hole takes a 13 mm plug. A wrong scale would change every opening, so **test a copy in card or 1 mm plastic on your own locks before cutting steel**.
+No maker's drawing was found. The outline was measured from the video's title photo and scaled to a length of 127 mm (5 in), which is an assumption. The openings follow someone's pencil traces of the real tool, each marked with an approximate (~) size: large hook 15.6, medium hook 10.8, small hook 9.5, scoop 17.5, small stand 10.8 and large stand 13 mm. The photo-scaled openings were within 0.5 mm of those, except the medium hook (11.6), so the 127 mm length looks right. The large stand stays at 13.5 mm so that a 13 mm plug drops in. **Test a copy in card or 1 mm plastic on your own locks before cutting steel**.
 
 | Feature | Size, mm | Option | For |
 |---|---|---|---|
-| Large hook, claw and serrated heel | 15.9 opening | `--hook-large` | Clips on euro and rim cylinders |
-| Medium hook | 11.6 opening | `--hook-medium` | Smaller clips |
-| Small hook | 9.6 opening | `--hook-small` | Padlock clips |
-| Serrated scoop | Ø17.2 (body 17 + 0.2) | `--body` | Pushing a clip back on |
+| Large hook, claw and serrated heel | 15.6 opening | `--hook-large` | Clips on euro and rim cylinders |
+| Medium hook | 10.8 opening | `--hook-medium` | Smaller clips |
+| Small hook | 9.5 opening | `--hook-small` | Padlock clips |
+| Serrated scoop | Ø17.5 (body 17.3 + 0.2) | `--body` | Pushing a clip back on |
 | Large plug stand | Ø13.5 (plug 13 + 0.5) | `--plug-large`, `--clearance` | Euro, Yale, Schlage and Kwikset plugs |
-| Small plug stand | Ø10.6 (plug 10.1 + 0.5) | `--plug-small`, `--clearance` | Padlock plugs |
+| Small plug stand | Ø10.8 (plug 10.3 + 0.5) | `--plug-small`, `--clearance` | Padlock plugs |
 | Keyway tab in each stand | 1.5 × 1.5 | `--tab` | Stops the plug rolling |
 | Serrations | 0.7 pitch, 0.25 deep | `--serration` | Grip on the clip |
 

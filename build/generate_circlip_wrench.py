@@ -4,7 +4,7 @@
 Writes generated/lock-tools/circlip-wrench__*.svg/.dxf, mm 1:1, no kerf offset. Sizes, steel and use: docs/circlip-wrench.md.
 The openings are set by the lock sizes below; the body stays 127 x 22 mm.
 
-  python build/generate_circlip_wrench.py --plug-large 13 --plug-small 10.1 --clearance 0.5
+  python build/generate_circlip_wrench.py --plug-large 13 --plug-small 10.3 --clearance 0.5
 """
 import argparse, math, sys
 from pathlib import Path
@@ -17,12 +17,12 @@ import laser_io as W
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--plug-large", type=float, default=13.0, help="plug diameter for the large stand hole, mm (euro, Yale, Schlage, Kwikset)")
-ap.add_argument("--plug-small", type=float, default=10.1, help="plug diameter for the small stand hole, mm (padlocks)")
+ap.add_argument("--plug-small", type=float, default=10.3, help="plug diameter for the small stand hole, mm (padlocks)")
 ap.add_argument("--clearance", type=float, default=0.5, help="added to both plug diameters, mm")
-ap.add_argument("--body", type=float, default=17.0, help="cylinder body diameter the serrated scoop fits round, mm")
-ap.add_argument("--hook-large", type=float, default=15.9, help="large hook opening, mm")
-ap.add_argument("--hook-medium", type=float, default=11.6, help="medium hook opening, mm")
-ap.add_argument("--hook-small", type=float, default=9.6, help="small hook opening, mm")
+ap.add_argument("--body", type=float, default=17.3, help="cylinder body diameter the serrated scoop fits round, mm")
+ap.add_argument("--hook-large", type=float, default=15.6, help="large hook opening, mm")
+ap.add_argument("--hook-medium", type=float, default=10.8, help="medium hook opening, mm")
+ap.add_argument("--hook-small", type=float, default=9.5, help="small hook opening, mm")
 ap.add_argument("--tab", type=float, default=1.5, help="width and height of the keyway tab in each stand hole, mm (0 = none)")
 ap.add_argument("--lanyard", type=float, default=5.0, help="lanyard hole diameter, mm (0 = none)")
 ap.add_argument("--serration", type=float, default=0.25, help="serration depth, mm (0 = smooth)")

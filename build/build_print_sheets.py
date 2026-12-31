@@ -6,7 +6,8 @@ Cut the paper template out, glue it to the steel (or blade) and file / grind to 
 Outlines are spaced >= 6 mm apart so they can be cut apart. Writes generated/print-sheets/*.pdf.
 Repo-relative; reads the DXFs listed in validation/LASER-FILE-CHECKS.json (run tools/check_laser_files.py first).
 """
-import json, re
+import json, os, re
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import ezdxf
@@ -23,6 +24,7 @@ GROUPS = [
     ("own-picks-full-handle-with-holes", r"^generated/other-lock-picks/.*__full-handle__holes"),
     ("own-picks-full-handle-no-holes", r"^generated/other-lock-picks/.*__full-handle__no-holes"),
     ("own-picks-xacto", r"^generated/other-lock-picks/.*__xacto__"),
+    ("own-picks-full-handle-flush", r"^generated/other-lock-picks/.*__full-handle-flush__no-holes"),
     ("own-picks-xacto-flat-edge", r"^generated/other-lock-picks/.*__xacto-flat-edge__"),
     ("tension-tools", r"^generated/tension-tools-v2/(TOK-C|TOK-L|TOK-STRAIGHT|BOK-STRAIGHT|TOK-Z|BOK-L)"),
     ("fit-tests", r"^generated/(calibration/|xacto-tang-v2/fit-tests/FIT-TEST)"),
@@ -59,35 +61,36 @@ def new_page(title, page_no):
     return fig, ax
 
 
-for name, pat in GROUPS:
-    stems = sorted(r["stem"] for r in checks if re.search(pat, r["stem"]) and r.get("dxf_bbox_mm"))
-    if not stems:
-        continue
-    pdf_path = OUT / f"{name}__A4-print-at-100pct.pdf"
-    with PdfPages(pdf_path, metadata={"CreationDate": None, "ModDate": None}) as pdf:
-        page, fig, ax = 0, None, None
-        y = x = row_h = 0
-        for stem in stems:
-            rings, guides, (x0, y0, x1, y1) = outline(stem)
-            w, h = x1 - x0, y1 - y0 + 3.5            # room for the label under the outline
-            if fig is None or x + w > W - MARGIN:
-                x, y = MARGIN, (y + row_h + GAP) if fig else 0
-                row_h = 0
-            if fig is None or y + h > H - MARGIN:
-                if fig:
-                    pdf.savefig(fig); plt.close(fig)
-                page += 1; fig, ax = new_page(name.replace("-", " "), page)
-                x, y, row_h = MARGIN, HEAD, 0
-            for r in rings:
-                ax.plot([px - x0 + x for px, _ in r], [py - y0 + y for _, py in r], "k-", lw=0.35)
-            for g in guides:
-                ax.plot([px - x0 + x for px, _ in g], [py - y0 + y for _, py in g], color="0.55", lw=0.3, ls="--")
-            label = re.sub(r"__.*", "", stem.rsplit("/", 1)[1]) + ("" if "__" not in stem.rsplit("/", 1)[1] else " " + stem.rsplit("/", 1)[1].split("__", 1)[1][:28])
-            ax.text(x, y + (y1 - y0) + 2.6, label, fontsize=4.5, color="0.3")
-            x += w + GAP; row_h = max(row_h, h)
-        if fig:
-            pdf.savefig(fig); plt.close(fig)
-    print(pdf_path.relative_to(ROOT).as_posix(), page, "pages")
+def group_sheets():
+    for name, pat in GROUPS:
+        stems = sorted(r["stem"] for r in checks if re.search(pat, r["stem"]) and r.get("dxf_bbox_mm"))
+        if not stems:
+            continue
+        pdf_path = OUT / f"{name}__A4-print-at-100pct.pdf"
+        with PdfPages(pdf_path, metadata={"CreationDate": None, "ModDate": None}) as pdf:
+            page, fig, ax = 0, None, None
+            y = x = row_h = 0
+            for stem in stems:
+                rings, guides, (x0, y0, x1, y1) = outline(stem)
+                w, h = x1 - x0, y1 - y0 + 3.5            # room for the label under the outline
+                if fig is None or x + w > W - MARGIN:
+                    x, y = MARGIN, (y + row_h + GAP) if fig else 0
+                    row_h = 0
+                if fig is None or y + h > H - MARGIN:
+                    if fig:
+                        pdf.savefig(fig); plt.close(fig)
+                    page += 1; fig, ax = new_page(name.replace("-", " "), page)
+                    x, y, row_h = MARGIN, HEAD, 0
+                for r in rings:
+                    ax.plot([px - x0 + x for px, _ in r], [py - y0 + y for _, py in r], "k-", lw=0.35)
+                for g in guides:
+                    ax.plot([px - x0 + x for px, _ in g], [py - y0 + y for _, py in g], color="0.55", lw=0.3, ls="--")
+                label = re.sub(r"__.*", "", stem.rsplit("/", 1)[1]) + ("" if "__" not in stem.rsplit("/", 1)[1] else " " + stem.rsplit("/", 1)[1].split("__", 1)[1][:28])
+                ax.text(x, y + (y1 - y0) + 2.6, label, fontsize=4.5, color="0.3")
+                x += w + GAP; row_h = max(row_h, h)
+            if fig:
+                pdf.savefig(fig); plt.close(fig)
+        print(pdf_path.relative_to(ROOT).as_posix(), page, "pages")
 
 
 # ---------------------------------------------------------------- one PDF per design (next to its SVG / DXF)
@@ -137,8 +140,8 @@ def design_pdf(stem):
 
 
 if __name__ == "__main__":
-    n = t = 0
-    for r in checks:
-        if r.get("dxf_bbox_mm") and not r["stem"].startswith(("generated/sheets/", "dimensioned-reference-drawings/")):
-            t += design_pdf(r["stem"]); n += 1
-    print(f"per-design PDFs: {n} files, {t} pages")
+    group_sheets()
+    stems = [r["stem"] for r in checks if r.get("dxf_bbox_mm") and not r["stem"].startswith(("generated/sheets/", "dimensioned-reference-drawings/"))]
+    with ProcessPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) // 2))) as pool:   # one PDF per design, half the cores
+        pages = sum(pool.map(design_pdf, stems, chunksize=8))
+    print(f"per-design PDFs: {len(stems)} files, {pages} pages")

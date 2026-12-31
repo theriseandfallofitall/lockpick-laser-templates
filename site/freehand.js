@@ -4,7 +4,7 @@
 "use strict";
 
 window.CKFreehand = (() => {
-  let W = 1000, H = 300;             // canvas internal size (the large view resizes it to the screen)
+  let W = 1000, H = 300, DPR = 1;    // canvas size in CSS px (sizeCanvas follows the layout); the bitmap is DPR times larger, so lines and text stay crisp and readable on a phone
   const r2 = v => Math.round(v * 100) / 100;
 
   // ---------- pure helpers
@@ -113,6 +113,7 @@ window.CKFreehand = (() => {
   // img: { el, x, y, w } = the prepared photo (a canvas: rotated and cropped) in mm (top-left, width; height from aspect)
   let img = null, showImg = true, fitImg = false, traced = false, split = null;   // fitImg: frame the image until it is traced; split: dragging the join line
   const undo = [], redo = [];
+  let phMsg = null;
   let cv, ctx, st, undoBtn, redoBtn = null, modeBtns, ctl, wIn, showIn, smIn, modeSel, warnEl, closeBtn, dopts, sopts, phBox;
   // Select tool: selected point indices (valid while the points string equals selKey), spare shapes kept beside the outline (mm,
   // same frame as the outline; they move with it like the image), the chosen spare, the rubber-band box; cleared: outline wiped on purpose
@@ -120,58 +121,66 @@ window.CKFreehand = (() => {
   const sliders = {};
   function syncSliders() { for (const k in sliders) { sliders[k].value = T[k]; if (sliders[k]._o) sliders[k]._o.textContent = T[k]; } if (modeSel) modeSel.value = T.mode; }
 
-  const CSS = `#ck-ol-wrap{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;font:12px system-ui;color:#cfd8de}
+  // colours and control sizes come from the page (custom properties in build/build_site.py)
+  const CSS = `#ck-ol-wrap{display:flex;flex-direction:column;gap:12px;margin:0;font-size:.9rem;color:var(--text)}
 #ck-ol-wrap [hidden]{display:none!important}
-#ck-ol-wrap button{background:#1a2127;color:#cfd8de;border:1px solid #2f3d46;border-radius:4px;padding:4px 9px;font:inherit;cursor:pointer}
-#ck-ol-wrap button:hover:not(:disabled){border-color:#ff5a5a}
-#ck-ol-wrap button.on{background:#ff5a5a;border-color:#ff5a5a;color:#0d1114}
-#ck-ol-wrap button.pri{background:#ff5a5a;border-color:#ff5a5a;color:#0d1114;font-weight:600;padding:5px 14px}
-#ck-ol-wrap button.pri:hover:not(:disabled){background:#ff8080;border-color:#ff8080}
-#ck-ol-wrap button:disabled{opacity:.4;cursor:default}
-#ck-ol-wrap canvas{width:100%;display:block;touch-action:none;background:#0d1114;border:1px solid #243038;border-radius:4px}
-#ck-ol-wrap .help,#ck-ol-wrap .st{color:#8a98a2}
-#ck-ol-wrap label{display:inline-flex;gap:5px;align-items:center}
-#ck-ol-wrap input[type=number]{width:70px}
-#ck-ol-wrap.big{position:fixed;inset:10px;z-index:60;background:#12171b;border:1px solid #33424c;border-radius:10px;padding:12px;margin:0;box-shadow:0 0 0 100vmax #000a}
-#ck-ol-wrap .help b{color:#cfd8de;font-weight:600}
-#ck-ol-wrap select{background:#0d1114;color:#cfd8de;border:1px solid #2f3d46;border-radius:4px;padding:3px 6px;font:inherit;max-width:100%}
-#ck-ol-wrap .warn{color:#ffb454}#ck-ol-wrap .warn:empty{display:none}
-#ck-ol-wrap .tb{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-end}
-#ck-ol-wrap .grp{display:flex;flex-direction:column;gap:3px}
-#ck-ol-wrap .cap{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6f7d87}
+#ck-ol-wrap button{min-height:var(--tap);background:var(--raise);color:var(--light);border:1px solid var(--rim);border-radius:9px;padding:.3rem .8rem;font:inherit;font-weight:600;cursor:pointer}
+#ck-ol-wrap button:hover:not(:disabled){border-color:var(--trace)}
+#ck-ol-wrap button.on{background:var(--glass);border-color:var(--trace);color:var(--light);box-shadow:inset 0 -3px var(--trace)}
+#ck-ol-wrap button.pri{background:var(--trace);border-color:var(--trace);color:var(--ink);padding:.3rem 1.2rem}
+#ck-ol-wrap button.pri:hover:not(:disabled){background:var(--light)}
+#ck-ol-wrap button:disabled{opacity:.45;cursor:default}
+#ck-ol-wrap .glass{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--rim)}
+#ck-ol-wrap canvas{width:100%;display:block;touch-action:none;background:var(--well)}
+#ck-ol-wrap .zoom{display:flex;justify-content:flex-end;gap:6px}
+#ck-ol-wrap .zoom button{min-width:var(--tap);padding:0 .7rem}
+#ck-ol-wrap .help,#ck-ol-wrap .st{color:var(--dim)}
+#ck-ol-wrap .st:empty{display:none}
+#ck-ol-wrap label{display:inline-flex;gap:6px;align-items:center}
+#ck-ol-wrap input[type=number]{width:5.5rem}
+#ck-ol-wrap input[type=number],#ck-ol-wrap select{min-height:var(--tap);background:var(--well);color:var(--text);border:1px solid var(--rim);border-radius:9px;padding:.2rem .6rem;font:inherit;max-width:100%}
+#ck-ol-wrap input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--trace)}
+#ck-ol-wrap.big{position:fixed;inset:0;z-index:60;background:var(--glass);padding:12px;margin:0;overflow:auto}
+#ck-ol-wrap .help b{color:var(--text);font-weight:600}
+#ck-ol-wrap .warn{color:var(--note)}#ck-ol-wrap .warn:empty{display:none}
+#ck-ol-wrap .tb{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+#ck-ol-wrap .grp{display:flex;flex-direction:column;gap:5px;min-width:0}
+#ck-ol-wrap .cap{font-size:.82rem;font-weight:600;color:var(--dim)}
 #ck-ol-wrap .btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#ck-ol-wrap .seg{display:inline-flex}
+#ck-ol-wrap .seg{display:inline-flex;max-width:100%}
 #ck-ol-wrap .seg button{border-radius:0;margin-left:-1px;position:relative}
-#ck-ol-wrap .seg button:first-child{border-radius:4px 0 0 4px;margin-left:0}
-#ck-ol-wrap .seg button:last-child{border-radius:0 4px 4px 0}
+#ck-ol-wrap .seg button:first-child{border-radius:9px 0 0 9px;margin-left:0}
+#ck-ol-wrap .seg button:last-child{border-radius:0 9px 9px 0}
 #ck-ol-wrap .seg button.on{z-index:1}
-#ck-ol-wrap .seg.tools button{padding:5px 14px;font-weight:600}
-#ck-ol-wrap .dopts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 8px;border:1px solid #243038;border-radius:6px;background:#10161a}
-#ck-ol-wrap .dopts .lbl{color:#8a98a2}
-#ck-ol-wrap .stage{display:flex;flex-direction:column;gap:6px;min-width:0}
-#ck-ol-wrap .body{display:flex;flex-direction:column;gap:8px}
+#ck-ol-wrap .dopts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ck-ol-wrap .dopts .lbl{color:var(--dim)}
+#ck-ol-wrap .stage{display:flex;flex-direction:column;gap:8px;min-width:0}
+#ck-ol-wrap .body{display:flex;flex-direction:column;gap:10px}
 #ck-ol-wrap.big .body{flex:1 1 auto;min-height:0;flex-direction:row}
 #ck-ol-wrap.big .stage{flex:1 1 auto}
-#ck-ol-wrap.big canvas{flex:1 1 auto;min-height:200px;height:0}
+#ck-ol-wrap.big .glass{flex:1 1 auto;min-height:240px}
+#ck-ol-wrap.big canvas{position:absolute;inset:0;height:100%}
 #ck-ol-wrap.big .side{flex:0 0 340px;overflow:auto}
-@media(max-width:760px){#ck-ol-wrap.big .body{flex-direction:column}#ck-ol-wrap.big .side{flex:0 1 40%}}
-#ck-ol-wrap details.imgctl{border:1px solid #243038;border-radius:6px;background:#10161a;padding:0 10px 8px}
-#ck-ol-wrap details.imgctl>summary{padding:7px 0;font-weight:600;cursor:pointer;color:#e3eaee}
-#ck-ol-wrap details.sub{border-top:1px solid #243038;padding-top:6px;margin-top:8px}
-#ck-ol-wrap details.sub>summary{cursor:pointer;color:#8a98a2;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
-#ck-ol-wrap .sec{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-#ck-ol-wrap .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px;margin-top:8px}
+@media(max-width:760px){#ck-ol-wrap.big .body{flex-direction:column}#ck-ol-wrap.big .side{flex:0 1 auto;max-height:40%}}
+#ck-ol-wrap details.imgctl{border:0;padding:0}
+#ck-ol-wrap details.imgctl>summary{padding:8px 0;font-weight:600;cursor:pointer;color:var(--text)}
+#ck-ol-wrap details.sub{border-top:1px solid var(--grid);padding-top:8px;margin-top:12px}
+#ck-ol-wrap details.sub>summary{cursor:pointer;color:var(--dim);font-size:.82rem;font-weight:600}
+#ck-ol-wrap .sec{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#ck-ol-wrap .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 18px;margin-top:10px}
 #ck-ol-wrap .sl{display:flex;flex-direction:column;align-items:stretch;gap:2px}
 #ck-ol-wrap .sl .t{display:flex;justify-content:space-between;gap:6px}
-#ck-ol-wrap .sl output{color:#8a98a2;font-variant-numeric:tabular-nums}
-#ck-ol-wrap input[type=range]{width:100%;accent-color:#ff5a5a;margin:0}
-#ck-ol-wrap .row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-#ck-ol-wrap .st.warn{color:#ffb454}
-#ck-photo{border:1px solid #5a4a24;border-radius:6px;background:#15140f;padding:0 10px 8px;margin-bottom:8px}
-#ck-photo>summary{padding:7px 0;font-weight:600;cursor:pointer;color:#ffd166}
-#ck-photo .q{color:#e3eaee;font-weight:600}
+#ck-ol-wrap .sl output{color:var(--light);font-variant-numeric:tabular-nums}
+#ck-ol-wrap input[type=range]{width:100%;height:1.9rem;accent-color:var(--trace);margin:0}
+#ck-ol-wrap .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#ck-ol-wrap .st.warn{color:var(--note)}
+#ck-photo{border:0;padding:0}
+#ck-photo>summary{display:none}
+#ck-photo .q{color:var(--text);font-weight:600}
 #ck-photo .sl{max-width:420px}`;
 
+  // canvas colours: the page's scope-glass theme (build/build_site.py)
+  const K = { back: "#0f0f10", g1: "#1b1b1e", g5: "#27272b", g10: "#3a3a40", fill: "#6a6a71", trace: "#d6d6da", point: "#ffffff", warm: "#ffd479", dim: "#a8a8ae" };
   const cur = () => drag && drag.pts ? drag.pts : CK.parsePts(api.get());
   function partsFor(raw) { try { return CK.outlineParts({ ...(lastO || api.read()), olPts: CK.ptsToStr(raw), ...(split ? { olSplit: split.v } : {}) }); } catch (e) { return null; } }
   const splitX = () => !lastO || !["handle", "tip"].includes(lastO.olMix) ? null : split ? split.v : +lastO.olSplit;
@@ -179,9 +188,18 @@ window.CKFreehand = (() => {
   // a snapshot is everything Undo / Redo bring back: the points, every form field, the image placement, spare shapes and the trace
   // state (so a restored drawing is not traced over by the next slider move)
   const snapshot = () => ({ s: api.get(), len: api.getLen(), img: img ? { x: img.x, y: img.y, w: img.w } : null, sp: copySp(spares), cl: cleared, vals: api.read(),
-    tr: traced, he: handEdited, lc: lastComp, pm: paint });
+    tr: traced, he: handEdited, lc: lastComp, pm: paint, og: org.slice(), op: open && open.map(q => q.slice()), pf: photoFresh, sz: sizeSet, sc: ph.scale });
+  let photoFresh = false, sizeSet = false;   // photoFresh: a photo was loaded and nothing traced or drawn from it yet; sizeSet: its real length was typed
+  // the outline always starts at 0,0: org adds up how far that origin has moved, so the unfinished line and the view can follow
+  const org = [0, 0];
+  function shiftOrigin(dx, dy) {
+    org[0] += dx; org[1] += dy;
+    if (view) { view.ox -= dx * view.s; view.oy -= dy * view.s; }
+    if (open) open = open.map(q => [q[0] + dx, q[1] + dy]);
+  }
   const imgH = () => img ? img.w * img.el.height / img.el.width : 0;
-  const say = (t, warn) => { st.textContent = t || ""; st.classList.toggle("warn", !!warn); };
+  // messages: under the canvas, and in the Photo step next to its buttons (the canvas may be off screen there)
+  const say = (t, warn) => { for (const e of [st, phMsg]) if (e) { e.textContent = t || ""; e.classList.toggle("warn", !!warn); } };
 
   function syncUndo() { undoBtn.disabled = !undo.length; if (redoBtn) redoBtn.disabled = !redo.length; }
   function syncImgUI() { ctl.hidden = !img; if (img) { wIn.value = r2(img.w); syncSliders(); } }
@@ -190,13 +208,14 @@ window.CKFreehand = (() => {
   let inTrace = false, handEdited = false;
   // newSel: the selection to keep (same point order); otherwise the selection is dropped
   function edit(newPts, snap, newSel) {
-    if (!inTrace) handEdited = true;
+    snap = snap || snapshot();   // before the flags below change
     let p = newPts.map(q => [r2(q[0]), r2(q[1])]);
     const n = normalise(p); p = n.pts.map(q => [r2(q[0]), r2(q[1])]);
     const w = r2(bbox(p).w);
     if (!(w > 0.01) || p.length < 3) return false;
-    record(snap || snapshot());
+    record(snap); photoFresh = false; if (!inTrace) { handEdited = true; clearTimeout(pvTimer); }   // a waiting live trace would replace this edit
     if (img) { img.x += n.dx; img.y += n.dy; }
+    shiftOrigin(n.dx, n.dy);   // the origin moved, the drawing must not jump on screen
     spares = spares.map(s => s.map(q => [q[0] + n.dx, q[1] + n.dy]));
     cleared = false; sel = newSel || new Set(); if (!newSel) selSpare = -1;
     editing = true; try { api.setLenQuiet(w); api.commit(CK.ptsToStr(p)); } finally { editing = false; }
@@ -212,9 +231,8 @@ window.CKFreehand = (() => {
   function pushUndo() { record(snapshot()); }
   // wipe the outline (the image stays); Undo brings it back
   function clearOutline() {
-    if (open) { open = null; syncOpen(); }
-    if (cleared && !spares.length) return;
-    pushUndo(); cleared = true; spares = []; sel = new Set(); selSpare = -1; traced = false; syncSelBar();
+    if (cleared && !spares.length && !open) return;
+    pushUndo(); if (open) { open = null; syncOpen(); } cleared = true; spares = []; sel = new Set(); selSpare = -1; traced = false; syncSelBar();
     editing = true; try { api.commit(""); } finally { editing = false; }
     selKey = api.get(); setMode("draw");
     say("Outline cleared. Draw a new one, or trace the image. Undo brings the old one back.");
@@ -228,13 +246,14 @@ window.CKFreehand = (() => {
     restoring = true;
     try {
       if (img && u.img) { img.x = u.img.x; img.y = u.img.y; img.w = u.img.w; }
+      if (u.og) shiftOrigin(u.og[0] - org[0], u.og[1] - org[1]);
       spares = u.sp || []; cleared = !!u.cl; sel = new Set(); selSpare = -1; syncSelBar();
       traced = !!u.tr; handEdited = !!u.he; lastComp = u.lc || null; if (u.pm !== undefined) { paint = u.pm; paintView(); }
       clearTimeout(pvTimer);
       if (u.vals) for (const k in u.vals) if (k !== "olPts" && k !== "tool" && k !== "olLen") api.setField(k, u.vals[k], false);
       syncImgUI(); api.setLenQuiet(u.len); api.commit(u.s);
     } finally { restoring = false; }
-    baseline = snapshot(); syncUndo();
+    open = u.op ? u.op.map(q => q.slice()) : null; photoFresh = !!u.pf && !!img; sizeSet = !!u.sz && !!img; if (img && u.sc !== undefined) { ph.scale = u.sc; syncPhotoUI(); } phLen.value = sizeSet ? api.getLen() : ""; baseline = snapshot(); syncUndo(); syncOpen();
   }
   function doUndo() { const u = undo.pop(); if (!u) return; redo.push(snapshot()); restore(u); say("Undone. Redo (Ctrl+Y) brings it back."); }
   function doRedo() { const u = redo.pop(); if (!u) return; undo.push(snapshot()); restore(u); say("Redone."); }
@@ -247,21 +266,28 @@ window.CKFreehand = (() => {
     const b = baseline.vals, keys = Object.keys(o).filter(k => k !== "tool" && String(o[k]) !== String(b[k]));
     if (api.get() !== baseline.s && !keys.length) keys.push("olPts");
     if (!keys.length) return;
+    if (keys.includes("olPts")) { handEdited = true; clearTimeout(pvTimer); }   // pasted points: a waiting live trace must not replace them
     const now = Date.now(), key = keys.join(",");
     if (!(lastAuto && lastAuto.key === key && now - lastAuto.t < 1200)) record(baseline);
     lastAuto = { key, t: now };
   }
   function checkpoint() { if (baseline) autoCheckpoint(api.read()); baseline = snapshot(); lastAuto = null; }
 
+  // the view stays where it is while you edit; it is only fitted again when forced (Fit, a new image, a resize), while preparing a
+  // photo, or when the outline has left the view or become small in it
   function refit(force) {
     if (manual && !force) return;
     const p = cur(), parts = p.length > 2 ? partsFor(p) : null, q = (parts && parts.ring.length > 2 ? p.concat(parts.ring) : p).concat(...spares);
-    let b = q.length ? bbox(q) : { x0: 0, y0: 0, x1: 60, y1: 10 };
+    let b = q.length ? bbox(q) : { x0: 0, y0: 0, x1: 120, y1: 10 };   // an empty grid shows the room for a real pick
     let x0 = b.x0, y0 = b.y0, x1 = b.x1, y1 = b.y1;
     const pad = Math.max(3, 0.06 * (x1 - x0)); x0 -= pad - 3; x1 += pad - 3; y0 -= pad - 3; y1 += pad - 3;
     if (img && showImg && photoMode()) { const f = fullRect(); x0 = f.x; y0 = f.y; x1 = f.x + f.w; y1 = f.y + f.h; }   // preparing the photo: fit the photo
     else if (img && showImg && fitImg) { const f = { x: img.x, y: img.y, w: img.w, h: imgH() };
       x0 = Math.min(x0, f.x); y0 = Math.min(y0, f.y); x1 = Math.max(x1, f.x + f.w); y1 = Math.max(y1, f.y + f.h); }
+    if (!force && view && !photoMode() && !(img && showImg && fitImg)) {
+      const l = view.ox + b.x0 * view.s, rr = view.ox + b.x1 * view.s, tp = view.oy + b.y0 * view.s, bt = view.oy + b.y1 * view.s;
+      if (l >= 0 && rr <= W && tp >= 0 && bt <= H && Math.max((rr - l) / W, (bt - tp) / H) > 0.45) return;
+    }
     x0 -= 3; y0 -= 3; x1 += 3; y1 += 3;
     const s = Math.min(W / Math.max(1e-6, x1 - x0), H / Math.max(1e-6, y1 - y0));
     view = { s, ox: (W - (x1 - x0) * s) / 2 - x0 * s, oy: (H - (y1 - y0) * s) / 2 - y0 * s };
@@ -270,13 +296,14 @@ window.CKFreehand = (() => {
   function draw() {
     if (!view) refit();
     const x = ctx, { s, ox, oy } = view, X = v => ox + v * s, Y = v => oy + v * s;
-    x.fillStyle = "#0d1114"; x.fillRect(0, 0, W, H);
+    x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    x.fillStyle = K.back; x.fillRect(0, 0, W, H);
     // grid: 1 mm (only when >= 4 px/mm), 5 mm and 10 mm brighter
     x.lineWidth = 1;
     const gx0 = Math.ceil(-ox / s), gx1 = Math.floor((W - ox) / s), gy0 = Math.ceil(-oy / s), gy1 = Math.floor((H - oy) / s);
     const line = (i, isX) => {
       if (i % 5 !== 0 && s < 4) return;
-      x.strokeStyle = i % 10 === 0 ? "#4a5d69" : i % 5 === 0 ? "#34444e" : "#243038";
+      x.strokeStyle = i % 10 === 0 ? K.g10 : i % 5 === 0 ? K.g5 : K.g1;
       x.beginPath();
       if (isX) { const px = Math.round(X(i)) + 0.5; x.moveTo(px, 0); x.lineTo(px, H); } else { const py = Math.round(Y(i)) + 0.5; x.moveTo(0, py); x.lineTo(W, py); }
       x.stroke();
@@ -290,20 +317,22 @@ window.CKFreehand = (() => {
     const path = pts => { x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(X(q[0]), Y(q[1])) : x.moveTo(X(q[0]), Y(q[1]))); x.closePath(); };
     spares.forEach((sp, i) => { path(sp); x.globalAlpha = i === selSpare ? 0.45 : 0.2; x.fillStyle = i === selSpare ? "#8fd3ff" : "#9aa7b0"; x.fill(); x.globalAlpha = 1;
       x.setLineDash([4, 3]); x.strokeStyle = i === selSpare ? "#8fd3ff" : "#9aa7b0"; x.lineWidth = i === selSpare ? 2 : 1; x.stroke(); x.setLineDash([]); });
-    if (raw.length < 3 && !open && !stroke) { x.fillStyle = "#8a98a2"; x.font = "14px system-ui"; x.textAlign = "center";
-      x.fillText("Empty outline: draw one, or trace the image", W / 2, 24); x.textAlign = "start"; }
-    if (ring.length > 2) { path(ring); x.globalAlpha = olOp; x.fillStyle = "#7a2a2e"; x.fill(); x.globalAlpha = 1; x.strokeStyle = "#ff6b6b"; x.lineWidth = 2; x.stroke(); }
+    if (raw.length < 3 && !open && !stroke && !img) { x.fillStyle = K.dim; x.font = "15px system-ui"; x.textAlign = "center";
+      x.fillText("Draw all the way round the shape", W / 2, H / 2 - 12); x.fillText("in one or more lines", W / 2, H / 2 + 12); x.textAlign = "start"; }
+    if (ring.length > 2) { path(ring); x.globalAlpha = olOp; x.fillStyle = K.fill; x.fill(); x.globalAlpha = 1; x.strokeStyle = K.trace; x.lineWidth = 2; x.stroke(); }
     for (const c of parts ? parts.circles : []) {
       x.beginPath(); x.arc(X(c.x), Y(c.y), c.r * s, 0, 7);
-      x.fillStyle = "#0d1114"; x.fill(); x.strokeStyle = "#ff6b6b"; x.lineWidth = 1.5; x.stroke();
+      x.fillStyle = K.back; x.fill(); x.strokeStyle = K.trace; x.lineWidth = 1.5; x.stroke();
     }
     const sx = splitX();   // join line between your outline and the part from Pick settings
     if (sx !== null) { x.setLineDash([6, 4]); x.strokeStyle = "#8fd3ff"; x.lineWidth = 2; x.beginPath(); x.moveTo(X(sx), 0); x.lineTo(X(sx), H); x.stroke(); x.setLineDash([]);
-      x.fillStyle = "#8fd3ff"; x.font = "11px system-ui"; x.fillText(lastO.olMix === "tip" ? "◀ handle from Pick settings | your working end" : "your handle | shaft and tip from Pick settings ▶", Math.min(W - 280, X(sx) + 6), 14); }
-    if (raw.length > 1) { path(raw); x.setLineDash([5, 4]); x.strokeStyle = "rgba(207,216,222,.7)"; x.lineWidth = 1; x.stroke(); x.setLineDash([]); }
+      x.fillStyle = "#8fd3ff"; x.font = "12px system-ui"; const lt = W < 560 ? (lastO.olMix === "tip" ? "◀ our handle | yours ▶" : "◀ yours | our tip ▶") : lastO.olMix === "tip" ? "◀ handle from the Handle step | your working end ▶" : "◀ your handle | shaft and tip from the pick settings ▶";
+      x.beginPath(); x.arc(X(sx), 12, 7, 0, 7); x.fill();   // the grip: the whole line can be dragged in Move, this part also while drawing
+      x.fillText(lt, Math.max(6, Math.min(W - x.measureText(lt).width - 6, X(sx) + 14)), 16); }
+    if (raw.length > 1) { path(raw); x.setLineDash([5, 4]); x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 1; x.stroke(); x.setLineDash([]); }
     if (mode !== "draw" && !photoMode()) raw.forEach((q, i) => { const hi = (drag && drag.i === i && !drag.sel) || sel.has(i);
-      x.beginPath(); x.arc(X(q[0]), Y(q[1]), hi ? 5 : 3.5, 0, 7); x.fillStyle = hi ? "#fff" : "#ff5a5a"; x.fill();
-      if (sel.has(i)) { x.strokeStyle = "#ff5a5a"; x.lineWidth = 1.5; x.stroke(); } });
+      x.beginPath(); x.arc(X(q[0]), Y(q[1]), hi ? 5 : 3.5, 0, 7); x.fillStyle = hi ? "#fff" : K.point; x.fill();
+      if (sel.has(i)) { x.strokeStyle = K.warm; x.lineWidth = 1.5; x.stroke(); } });
     if (sel.size > 1 && raw.length > 2) {   // selected sections: the lines between two selected points
       x.strokeStyle = "#fff"; x.lineWidth = 3;
       raw.forEach((q, i) => { const j = (i + 1) % raw.length; if (sel.has(i) && sel.has(j)) { x.beginPath(); x.moveTo(X(q[0]), Y(q[1])); x.lineTo(X(raw[j][0]), Y(raw[j][1])); x.stroke(); } });
@@ -313,15 +342,15 @@ window.CKFreehand = (() => {
     drawPhotoTools(x, X, Y, s);
     if (open && open.length > 1) {   // unfinished line: yellow, with its two ends marked
       x.beginPath(); open.forEach((q, i) => i ? x.lineTo(X(q[0]), Y(q[1])) : x.moveTo(X(q[0]), Y(q[1])));
-      x.strokeStyle = "#ffd166"; x.lineWidth = 2; x.stroke();
-      for (const q of [open[0], open[open.length - 1]]) { x.beginPath(); x.arc(X(q[0]), Y(q[1]), 6, 0, 7); x.fillStyle = "#ffd166"; x.fill(); }
+      x.strokeStyle = K.warm; x.lineWidth = 2; x.stroke();
+      for (const q of [open[0], open[open.length - 1]]) { x.beginPath(); x.arc(X(q[0]), Y(q[1]), 6, 0, 7); x.fillStyle = K.warm; x.fill(); }
     }
     if (stroke && stroke.pts.length > 1) {
       x.beginPath(); stroke.pts.forEach((q, i) => i ? x.lineTo(X(q[0]), Y(q[1])) : x.moveTo(X(q[0]), Y(q[1])));
-      x.strokeStyle = "#ff5a5a"; x.lineWidth = 2; x.stroke();
+      x.strokeStyle = "#fff"; x.lineWidth = 2.5; x.stroke();
     }
     const b = raw.length ? bbox(raw) : { w: 0, h: 0 };
-    x.fillStyle = "#6f7d87"; x.font = "11px system-ui"; x.fillText(`1 mm grid · ${r2(b.w)} × ${r2(b.h)} mm`, 6, H - 7);
+    x.fillStyle = K.dim; x.font = "12px system-ui"; x.fillText(`${s >= 4 ? 1 : 5} mm grid · ${r2(b.w)} × ${r2(b.h)} mm`, 6, H - 7);
   }
 
   // ---------- pointer input
@@ -330,9 +359,51 @@ window.CKFreehand = (() => {
     const r = cv.getBoundingClientRect();
     return [((e.clientX - r.left) * W / r.width - view.ox) / view.s, ((e.clientY - r.top) * H / r.height - view.oy) / view.s];
   }
-  const tolMm = px => px * scale() / view.s;
+  let touchIn = false;   // the last pointer was a finger: larger targets
+  const tolMm = px => px * (touchIn ? 1.9 : 1) * scale() / view.s;
+
+  // two fingers: pinch to zoom, drag to pan. Whatever the first finger had started is dropped, so a pinch never leaves a stray mark.
+  const touches = new Map(); let pinch = null, tap = null;
+  function dropGesture() {
+    if (paintStroke) { paint = paintStroke.snap.pm || null; paintStroke = null; paintView(); }
+    stroke = null; drag = null; split = null; box = null; phDrag = null; pan = null; tap = null;
+  }
+  const midDist = () => { const r = cv.getBoundingClientRect(), [a, b] = [...touches.values()]; return { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
+  function touchDown(e) {
+    touchIn = e.pointerType === "touch"; if (!touchIn) return false;
+    if (e.isPrimary) { touches.clear(); pinch = null; }
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size < 2) return false;
+    e.preventDefault(); if (touches.size === 2) { dropGesture(); if (!view) refit(); manual = true; draw(); }
+    pinch = midDist();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+    return true;
+  }
+  function touchMove(e) {
+    if (!touches.has(e.pointerId)) return false;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!pinch) return false;
+    if (touches.size < 2) return true;   // one finger left of a pinch: it does nothing
+    const n = midDist(); view.ox += n.x - pinch.x; view.oy += n.y - pinch.y; zoomAt(n.x, n.y, n.d / pinch.d); pinch = n; return true;
+  }
+  function touchEnd(e) {
+    if (!touches.delete(e.pointerId) || !pinch) return false;
+    pinch = !touches.size ? null : touches.size > 1 ? midDist() : pinch; return true;   // other fingers now lead: start from where they are
+  }
+  function zoomAt(px, py, f) {
+    const mx = (px - view.ox) / view.s, my = (py - view.oy) / view.s;
+    view.s = Math.min(400, Math.max(0.5, view.s * f)); view.ox = px - mx * view.s; view.oy = py - my * view.s; manual = true; draw();
+  }
+  const zoomBy = f => { if (!view) refit(); zoomAt(W / 2, H / 2, f); };
+  // the working end, large: the right-most 18 mm of the finished shape
+  function zoomTip() {
+    const p = cur(), parts = p.length > 2 ? partsFor(p) : null, R = parts && parts.ring.length > 2 ? parts.ring : p; if (R.length < 3) return;
+    const x1 = Math.max(...R.map(q => q[0])), b = bbox(R.filter(q => q[0] >= x1 - 18)), s = Math.min(W / 22, H / (b.h + 4));
+    view = { s, ox: W / 2 - (x1 - 9) * s, oy: H / 2 - (b.y0 + b.y1) / 2 * s }; manual = true; draw();
+  }
 
   function onDown(e) {
+    if (touchDown(e)) return;
     if (drag || stroke || pan || box || phDrag) return;
     if (e.pointerType === "mouse" && e.button === 1 || e.shiftKey) {   // pan the view
       e.preventDefault(); if (!view) refit(); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
@@ -341,27 +412,37 @@ window.CKFreehand = (() => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault(); if (!view) refit();
     if (photoMode()) { photoDown(e, toMm(e)); return; }
-    if (mode === "seed" || mode === "bgpick") { imageDown(e, toMm(e)); return; }
     if (mode === "padd" || mode === "pdel") { if (!img || !src) { say("Import an image first."); return; }
       try { cv.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
       paintStroke = { id: e.pointerId, v: mode === "padd" ? 1 : -1, copied: false, snap: snapshot() }; paintAt(toMm(e), paintStroke.v); paintView(); draw(); return; }
     if (mode === "sel") { selDown(e, toMm(e)); return; }
-    if (mode === "add" || mode === "del") {
+    if (["add", "del", "seed", "bgpick"].includes(mode)) {   // these act when the pointer is lifted, so a pinch or a slip does nothing
+      try { cv.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } tap = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+    downDraw(e);
+  }
+  function tapAt(e) {
+    if (mode === "seed" || mode === "bgpick") { imageDown(e, toMm(e)); return; }
+    {
       const m0 = toMm(e), p = CK.parsePts(api.get());
       if (mode === "add") { const q = insertPoint(p, m0[0], m0[1], tolMm(30), true); if (q) edit(q); else say("Click on or near the outline to add a point there."); }
       else { const i = nearestVertex(p, m0[0], m0[1], tolMm(12)); const q = i >= 0 ? deletePoint(p, i) : null; if (q) edit(q); else say(i >= 0 ? "An outline needs at least 3 points." : "Click a point to delete it."); }
-      return;
     }
+  }
+  function downDraw(e) {
     try { cv.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
     const m = toMm(e), sx = splitX();
-    if (sx !== null && Math.abs(m[0] - sx) <= tolMm(8)) { split = { id: e.pointerId, v: sx }; draw(); return; }
+    if (sx !== null && Math.abs(m[0] - sx) <= tolMm(8) && (mode !== "draw" || e.clientY - cv.getBoundingClientRect().top < 34)) { split = { id: e.pointerId, v: sx }; draw(); return; }
     if (mode === "draw") { stroke = { id: e.pointerId, pts: [m] }; draw(); return; }
     const p = CK.parsePts(api.get()), i = nearestVertex(p, m[0], m[1], tolMm(10));
+    if (i < 0) { pan = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy, tap: true }; return; }   // Move on an empty spot: drag the view
     drag = { id: e.pointerId, i, pts: p, snap: snapshot(), moved: false, sx: e.clientX, sy: e.clientY, off: i >= 0 ? [p[i][0] - m[0], p[i][1] - m[1]] : [0, 0] };
     draw();
   }
   function onMove(e) {
-    if (pan && e.pointerId === pan.id) { const k = scale(); view.ox = pan.ox + (e.clientX - pan.x) * k; view.oy = pan.oy + (e.clientY - pan.y) * k; draw(); return; }
+    if (touchMove(e)) return;
+    if (pan && e.pointerId === pan.id) {
+      if (pan.tap) { if (Math.hypot(e.clientX - pan.x, e.clientY - pan.y) < 4) return; pan.tap = false; manual = true; }
+      const k = scale(); view.ox = pan.ox + (e.clientX - pan.x) * k; view.oy = pan.oy + (e.clientY - pan.y) * k; draw(); return; }
     if (!split && !drag && !stroke && view) { const sx = splitX(); cv.style.cursor = sx !== null && Math.abs(toMm(e)[0] - sx) <= tolMm(8) ? "ew-resize" : CURSOR[mode]; }
     if (split && e.pointerId === split.id) { split.v = Math.max(1, Math.round(toMm(e)[0] * 2) / 2); draw(); return; }
     if (photoMove(e)) return;
@@ -382,7 +463,9 @@ window.CKFreehand = (() => {
     }
   }
   function onUp(e) {
-    if (pan && e.pointerId === pan.id) { pan = null; return; }
+    if (touchEnd(e)) return;
+    if (tap && e.pointerId === tap.id) { const near0 = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10; tap = null; if (near0) tapAt(e); return; }
+    if (pan && e.pointerId === pan.id) { const was = pan.tap; pan = null; if (was) dblTap(e); return; }
     if (photoUp(e)) return;
     if (paintStroke && e.pointerId === paintStroke.id) { const s0 = paintStroke.snap; paintStroke = null; refreshPreview(); trace(false, s0);
       if (undo[undo.length - 1] !== s0) record(s0);   // one Undo takes the stroke back, traced or not
@@ -400,22 +483,27 @@ window.CKFreehand = (() => {
     if (stroke && e.pointerId === stroke.id) {
       const sp = stroke.pts; stroke = null;
       const b = bbox(sp);
-      if (sp.length > 1 && Math.max(b.w, b.h) > 0.5) addStroke(sp);
+      if (sp.length > 1 && Math.max(b.w, b.h) > 0.5 && !(redrawSection(sp))) addStroke(sp);
       refit(); draw();
     } else if (drag && e.pointerId === drag.id) {
       const d = drag; drag = null;
       if (d.moved && d.i >= 0) edit(d.pts, d.snap);
       else if (!d.moved) {
-        const now = Date.now();
-        if (lastTap && now - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 14) { lastTap = null; dbl(toMm(e)); }
-        else lastTap = { t: now, x: e.clientX, y: e.clientY };
+        dblTap(e);
       }
       refit(); draw();
     }
   }
+  function dblTap(e) {
+    const now = Date.now();
+    if (lastTap && now - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < (touchIn ? 26 : 14)) { lastTap = null; dbl(toMm(e)); }
+    else lastTap = { t: now, x: e.clientX, y: e.clientY };
+  }
   function onCancel(e) {
+    if (touchEnd(e)) return; if (tap && e.pointerId === tap.id) tap = null; if (pan && e.pointerId === pan.id) pan = null;
     if ((stroke && e.pointerId === stroke.id) || (drag && e.pointerId === drag.id) || (split && e.pointerId === split.id) || (box && e.pointerId === box.id) ||
       (phDrag && e.pointerId === phDrag.id)) { stroke = null; drag = null; split = null; box = null; phDrag = null; refit(); draw(); }
+    if (paintStroke && e.pointerId === paintStroke.id) { paint = paintStroke.snap.pm || null; paintStroke = null; paintView(); draw(); }
   }
   const CURSOR = { padd: "crosshair", pdel: "crosshair", draw: "crosshair", move: "grab", add: "copy", del: "not-allowed", sel: "default", seed: "cell", bgpick: "cell", crop: "crosshair", level: "crosshair", measure: "crosshair" };
 
@@ -428,7 +516,7 @@ window.CKFreehand = (() => {
     return c;
   }
   function selDown(e, m) {
-    const p = CK.parsePts(api.get()), add = e.ctrlKey || e.metaKey;
+    const p = CK.parsePts(api.get()), add = e.ctrlKey || e.metaKey || addSel;
     if (selKey !== api.get()) { sel = new Set(); selKey = api.get(); }
     try { cv.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
     let hit = null; const i = nearestVertex(p, m[0], m[1], tolMm(10));
@@ -447,6 +535,7 @@ window.CKFreehand = (() => {
     }
     box = { id: e.pointerId, a: m, b: m, add }; draw();
   }
+  let addSel = false;   // Add more: every click adds to the selection (Ctrl on a keyboard)
   function boxUp() {
     const b = box; box = null;
     const x0 = Math.min(b.a[0], b.b[0]), x1 = Math.max(b.a[0], b.b[0]), y0 = Math.min(b.a[1], b.b[1]), y1 = Math.max(b.a[1], b.b[1]);
@@ -458,8 +547,22 @@ window.CKFreehand = (() => {
   function syncSelBar() {
     if (!sopts) return;
     const n = sel.size; sopts.querySelector(".cnt").textContent = selSpare >= 0 ? "Spare shape selected" : n ? `${n} point${n > 1 ? "s" : ""} selected` : "Nothing selected";
-    for (const b of sopts.querySelectorAll("[data-need=pts]")) b.disabled = !n;
-    for (const b of sopts.querySelectorAll("[data-need=spare]")) b.disabled = selSpare < 0;
+    for (const b of sopts.querySelectorAll("[data-need=pts]")) b.hidden = !n;
+    for (const b of sopts.querySelectorAll("[data-need=spare]")) b.hidden = selSpare < 0;
+    for (const b of sopts.querySelectorAll("[data-need=any]")) b.hidden = !n && selSpare < 0;
+  }
+  // keyboard: step through the points, pick one up with Enter, move it with the arrows
+  let kbHold = false;
+  function keyPoint(e) {
+    const p = selPts(), A = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!p.length || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!A && e.key !== "Enter" && !(e.key === "Escape" && kbHold)) return;
+    e.preventDefault(); e.stopPropagation(); if (mode !== "sel") setMode("sel");
+    const i0 = sel.size === 1 ? [...sel][0] : -1; if (i0 < 0) { kbHold = false; if (e.key === "Escape") return; }
+    const tell = (i, t) => { const q = CK.parsePts(api.get())[i]; say(`${t} ${i + 1} of ${p.length}: ${q[0].toFixed(1)}, ${q[1].toFixed(1)} mm`); };
+    if (e.key === "Enter") { if (i0 < 0) return; kbHold = !kbHold; tell(i0, kbHold ? "Moving point" : "Point"); return; }
+    if (e.key === "Escape") { kbHold = false; tell(i0, "Point"); return; }
+    if (kbHold && i0 >= 0) { const d = e.shiftKey ? 1 : 0.1; edit(p.map((q, i) => i === i0 ? [q[0] + A[0] * d, q[1] + A[1] * d] : q), null, new Set([i0])); draw(); tell(i0, "Moved point"); return; }
+    kbHold = false; const i = i0 < 0 ? 0 : (i0 + (A[0] + A[1] > 0 ? 1 : p.length - 1)) % p.length; selSpare = -1; sel = new Set([i]); syncSelBar(); draw(); tell(i, "Point");
   }
   const selPts = () => { const p = CK.parsePts(api.get()); if (selKey !== api.get()) { sel = new Set(); selKey = api.get(); } return p; };
   function selDelete() {
@@ -507,22 +610,31 @@ window.CKFreehand = (() => {
     const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width, py = (e.clientY - r.top) * H / r.height;
     // about 10 % per wheel notch (a notch is 100 px, or 3 lines); a trackpad's small deltas zoom in proportion
     const d = Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1) / 100));
-    const f = Math.pow(1.1, -d), mx = (px - view.ox) / view.s, my = (py - view.oy) / view.s;
-    view.s = Math.min(400, Math.max(0.5, view.s * f)); view.ox = px - mx * view.s; view.oy = py - my * view.s; manual = true; draw();
+    zoomAt(px, py, Math.pow(1.1, -d));
   }
   // large view: the editor fills the window; Esc or the button closes it
-  function sizeCanvas() {
-    if (big) { const d = Math.min(2, window.devicePixelRatio || 1); W = Math.max(300, Math.round(cv.clientWidth * d)); H = Math.max(200, Math.round(cv.clientHeight * d)); }
-    else { W = 1000; H = 300;   // preparing a photo: the canvas takes the photo's shape (up to 3:2 tall) so the photo fills it
-      if (img && photoMode()) { const f = fullRect(); H = Math.round(Math.max(300, Math.min(660, 1000 * f.h / Math.max(1e-6, f.w) + 40))); } }
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    refit(true); draw();
+  // the canvas is as wide as its column and tall enough to work in; while preparing a photo it takes the photo's shape
+  function sizeCanvas(force) {
+    if (!cv || !cv.clientWidth) return;   // hidden
+    const w = cv.clientWidth;
+    if (big) cv.style.height = "";
+    else {
+      const phone = w < 700, max = Math.round(document.documentElement.clientHeight * (phone ? 0.5 : 0.56));
+      let h = phone ? 300 : 380;
+      if (img && photoMode()) { const f = fullRect(); h = w * f.h / Math.max(1e-6, f.w) + 24; }
+      cv.style.height = Math.max(220, Math.min(max, h)) + "px";
+    }
+    const h = cv.clientHeight, d = Math.min(3, window.devicePixelRatio || 1), same = w === W && h === H && d === DPR;
+    if (same && !force) return;
+    const ow = W, oh = H; W = w; H = h; DPR = d; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    if (manual && view && !force) { view.ox += (W - ow) / 2; view.oy += (H - oh) / 2; } else refit(true);
+    draw();
   }
   function setBig(on) {
     big = on; wrapEl.classList.toggle("big", on);
     // the page column is its own stacking layer under the sticky header: lift the editor to <body> while large
     if (on) { homeEl = wrapEl.parentNode; document.body.appendChild(wrapEl); } else if (homeEl) homeEl.appendChild(wrapEl); bigBtn.textContent = on ? "Close large view (Esc)" : "Large view";
-    document.body.style.overflow = on ? "hidden" : ""; requestAnimationFrame(sizeCanvas);
+    document.body.style.overflow = on ? "hidden" : ""; requestAnimationFrame(() => sizeCanvas(true));
   }
   let bigBtn = null, homeEl = null;
   // double-click / double-tap in Move mode: delete a point, or add one on a line
@@ -546,6 +658,7 @@ window.CKFreehand = (() => {
   // measuring), else the trace is sized by the length field. The image's mm position follows every change so the photo stays put.
   let userSet = false;
   let base = null, rotC = null, bgFill = null, phDrag = null, phLine = null, mixing = false;
+  let phLen = null, adj = null;
   let phMix = null, phAng = null, phMm = null, phInfo = null, phUndoBtn = null, phFine = 0;
   function syncPhotoUI(force) {
     if (!phBox) return;
@@ -554,7 +667,7 @@ window.CKFreehand = (() => {
     if (force || document.activeElement !== phAng) { phAng.value = phFine; phAng._o.textContent = phFine; }
     phUndoBtn.disabled = !phUndo.length;
     phInfo.textContent = ph.scale ? `Scale: ${r2(1 / ph.scale)} px per mm. Traces come out true size.` : phLine ? `Line: ${Math.round(phLine.px)} px. Type its length and press Set scale.` :
-      "No scale: the trace takes the length in the Length field.";
+      "";
   }
   let ph = { rot: 0, crop: null, scale: null, flip: false }; const phUndo = [];
   const photoMode = () => !!img && (mode === "crop" || mode === "level" || mode === "measure");
@@ -581,17 +694,17 @@ window.CKFreehand = (() => {
       for (let x = 0; x < t.width; x++) { push(x); push((t.height - 1) * t.width + x); } for (let y = 0; y < t.height; y++) { push(y * t.width); push(y * t.width + t.width - 1); }
       const med = a => a.sort((p, q) => p - q)[a.length >> 1]; bgFill = `rgb(${med(R)},${med(G)},${med(B)})`; }
     // a second photo starts a new part: the old outline goes back to the pick settings (one Undo brings it back)
-    if (img && (traced || handEdited || cleared)) { const snap = snapshot(), p = fromGeom("pick");
+    if (img && (traced || handEdited || cleared)) { const snap = snapshot(), p = fromGeom("pick"); sizeSet = false;   // the typed length belonged to the old photo
       if (p) { spares = []; open = null; edit(p, snap); handEdited = false;
         const mix = api.read().olMix; if (mix !== "whole") { mixing = true; try { ownSet("olMix", mix); } finally { mixing = false; } } } }   // Tip / Handle only: their usual length
     ph = { rot: 0, crop: null, scale: null, flip: false }; phUndo.length = 0; phLine = null;
-    img = { el: null, x: 0, y: 0, w: api.getLen() || 60 }; fitImg = true; traced = false; manual = false;
+    img = { el: null, x: 0, y: 0, w: api.getLen() || 60 }; fitImg = true; traced = false; manual = false; photoFresh = true; sizeSet = false; phLen.value = "";
     buildRot(); buildPrep();
     Object.assign(T, { crop: null, bg: null, seed: null }); showIn.checked = true; showImg = true; tuned = false; userSet = false;
     kind = "auto"; detail = 5; detBase = null; syncDetail();
     if (TR() && TR().otsu) T.threshold = Math.round(TR().otsu(src.data, src.w, src.h, opts()));
     syncImgUI(); syncPhotoUI(true); setMode("crop"); phBox.open = true;
-    say("Photo loaded. Choose what's in it, drag the crop handles round the pick, straighten it if needed, then press Trace image."); sizeCanvas();
+    say("Photo loaded. Choose what's in it, drag the crop handles round the pick, straighten it if needed, then press Trace image."); sizeCanvas(); if (api.changed) api.changed();
   }
   const rotDims = () => { const t = ph.rot * Math.PI / 180, c = Math.abs(Math.cos(t)), s = Math.abs(Math.sin(t));
     return [Math.round(base.width * c + base.height * s), Math.round(base.width * s + base.height * c)]; };
@@ -751,12 +864,12 @@ window.CKFreehand = (() => {
       const f = fullRect(), c = phDrag && phDrag.c ? phDrag.c : cropOf();
       const bx = X(f.x + Math.min(c.x0, c.x1) * f.k), by = Y(f.y + Math.min(c.y0, c.y1) * f.k), bw = Math.abs(c.x1 - c.x0) * f.k * s, bh = Math.abs(c.y1 - c.y0) * f.k * s;
       x.fillStyle = "rgba(0,0,0,.55)"; x.beginPath(); x.rect(X(f.x), Y(f.y), f.w * s, f.h * s); x.rect(bx, by, bw, bh); x.fill("evenodd");
-      x.strokeStyle = "#ffd166"; x.lineWidth = 2; x.strokeRect(bx, by, bw, bh);
-      x.fillStyle = "#ffd166";
+      x.strokeStyle = K.warm; x.lineWidth = 2; x.strokeRect(bx, by, bw, bh);
+      x.fillStyle = K.warm;
       for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, 0], [.5, 1], [0, .5], [1, .5]]) x.fillRect(bx + u * bw - 5, by + v * bh - 5, 10, 10);
     }
     const l = phDrag && phDrag.a ? phDrag : mode === "measure" ? phLine : null;
-    if (l) { x.strokeStyle = mode === "level" ? "#8fd3ff" : "#ffd166"; x.lineWidth = 2; x.beginPath(); x.moveTo(X(l.a[0]), Y(l.a[1])); x.lineTo(X(l.b[0]), Y(l.b[1])); x.stroke();
+    if (l) { x.strokeStyle = mode === "level" ? "#8fd3ff" : K.warm; x.lineWidth = 2; x.beginPath(); x.moveTo(X(l.a[0]), Y(l.a[1])); x.lineTo(X(l.b[0]), Y(l.b[1])); x.stroke();
       x.fillStyle = x.strokeStyle; for (const q of [l.a, l.b]) { x.beginPath(); x.arc(X(q[0]), Y(q[1]), 4, 0, 7); x.fill(); } }
   }
   function applyPaint(m) { if (paint) for (let i = 0; i < m.length; i++) if (paint[i]) m[i] = paint[i] > 0 ? 1 : 0; return m; }
@@ -834,7 +947,8 @@ window.CKFreehand = (() => {
   function changed() {
     refreshPreview(); draw();
     clearTimeout(pvTimer);
-    if (live && traced && !handEdited) pvTimer = setTimeout(() => trace(true), 180);
+    if (live && traced && !handEdited) { const go = () => { if (!img || !live || !traced || handEdited || api.read().tool !== "outline") return;
+      if (drag || stroke || paintStroke || touches.size) pvTimer = setTimeout(go, 180); else trace(true); }; pvTimer = setTimeout(go, 180); }   // a finger is down: wait for it
     else if (live && traced && handEdited) say("You have edited the outline by hand, so live trace is paused (it would replace your edits). Press Trace image to trace again from the photo.");
   }
   const pxOf = m => [(m[0] - img.x) / img.w * src.w, (m[1] - img.y) / imgH() * src.h];
@@ -849,7 +963,7 @@ window.CKFreehand = (() => {
     x.globalAlpha = 1;
     if (paint && paintCv && !photoMode()) x.drawImage(paintCv, X(img.x), Y(img.y), img.w * s, imgH() * s);
     if (!src) return;
-    if (T.seed) { const m = mmOf(T.seed); x.beginPath(); x.arc(X(m[0]), Y(m[1]), 7, 0, 7); x.strokeStyle = "#ffd166"; x.lineWidth = 2; x.stroke();
+    if (T.seed) { const m = mmOf(T.seed); x.beginPath(); x.arc(X(m[0]), Y(m[1]), 7, 0, 7); x.strokeStyle = K.warm; x.lineWidth = 2; x.stroke();
       x.beginPath(); x.moveTo(X(m[0]) - 11, Y(m[1])); x.lineTo(X(m[0]) + 11, Y(m[1])); x.moveTo(X(m[0]), Y(m[1]) - 11); x.lineTo(X(m[0]), Y(m[1]) + 11); x.stroke(); }
   }
   // image tools that use the pointer: click the part to trace, click the background colour
@@ -865,7 +979,7 @@ window.CKFreehand = (() => {
   }
   function trace(isLive, snap0) {
     if (!img || !src) { say("Import an image first."); return; }
-    const t = TR(), fail = "No shape found: change the threshold, the mode, or click the part to trace";
+    const t = TR(), fail = "No shape found. Crop closer, choose Dark on light or Light on dark, or change the threshold under Advanced", lost = () => { adj.open = true; };
     let px = null;
     let chosen = null;
     // first trace of a photo with the settings untouched: let Auto settings choose them
@@ -875,10 +989,10 @@ window.CKFreehand = (() => {
       if (chosen) { const b = chosen.bbox, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
         if (chosen.n < Math.max(40, src.w * src.h * 0.0004) || Math.min(bw, bh) < 3) {
           say(traced ? "These settings only find a speck there, so your outline was kept. Change the threshold back, or click the part to trace." :
-            "Only a speck found: change the threshold or the mode, crop round the pick, or click the part to trace.", true); return; } }
+            "Only a speck found: change the threshold or the mode, crop round the pick, or click the part to trace.", true); lost(); return; } }
       px = chosen ? t.boundary(chosen.comp, src.w, src.h) : null; }
     else px = traceMask(makeMask(src.data, src.w, src.h, T.threshold, T.mode === "light"), src.w, src.h);
-    if (!px) { say(fail, true); return; }
+    if (!px) { say(fail, true); lost(); return; }
     const n = +smIn.value, sm = smoothRing(px, n);   // average away the pixel staircase
     const mx = img.w / src.w, my = imgH() / src.h;
     let mm = sm.map(q => [img.x + (q[0] + 0.5) * mx, img.y + (q[1] + 0.5) * my]);
@@ -889,10 +1003,12 @@ window.CKFreehand = (() => {
     // live re-traces replace each other in Undo: reuse the snapshot from before the first of them
     const popped = !!(isLive && traceUndo === undo.length && undo.length), snap = snap0 || (popped ? undo.pop() : snapshot());
     mm = mm.map(q => [q[0] * k, q[1] * k]); const old = { x: img.x, y: img.y, w: img.w }, oldSp = spares;
-    img.x *= k; img.y *= k; img.w *= k; spares = spares.map(s => s.map(q => [q[0] * k, q[1] * k]));
+    img.x *= k; img.y *= k; img.w *= k; spares = spares.map(s => s.map(q => [q[0] * k, q[1] * k])); const oldOpen = open; if (open) open = open.map(q => [q[0] * k, q[1] * k]);
+    if (!traced && lastO && !+lastO.olSmooth) api.setField("olSmooth", 2, false);   // a photo's edge is rough: a trace starts smoothed, a drawing does not
     const p = CK.rdpClosed(mm, Math.max(0.04, (0.3 + 0.08 * n) * mx * k));
+    if (p.length >= 3) { const f = bbox(mm).w / Math.max(1e-6, bbox(p).w); for (const q of p) { q[0] *= f; q[1] *= f; } }   // thinning trims the ends a little: keep the real length, or every new trace would shrink it
     inTrace = true; const ok = p.length >= 3 && edit(p, snap); inTrace = false;
-    if (!ok) { Object.assign(img, old); spares = oldSp; if (popped) undo.push(snap); syncUndo(); say(fail, true); return; }
+    if (!ok) { Object.assign(img, old); spares = oldSp; open = oldOpen; if (popped) undo.push(snap); syncUndo(); say(fail, true); return; }
     traceUndo = undo.length; handEdited = false; if (chosen) lastComp = chosen.comp;
     const mix = lastO && lastO.olMix, newLen = api.getLen();   // handle only: the join stays at the end of your handle
     if (mix === "handle" && lastO && Math.abs(+lastO.olSplit - oldLen) < 0.6 && Math.abs(newLen - oldLen) > 0.01) ownSet("olSplit", newLen);
@@ -909,22 +1025,58 @@ window.CKFreehand = (() => {
   const near = (a, b, t) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= t;
   const pathLen = P => P.reduce((L, q, i) => i ? L + Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0, 0);
   function addStroke(sp) {
-    const t = tolMm(15);
+    const t = tolMm(15), before = snapshot();
     if (open) {
       const a = open[0], z = open[open.length - 1];
       if (near(z, sp[0], t)) open = open.concat(sp);
       else if (near(z, sp[sp.length - 1], t)) open = open.concat(sp.slice().reverse());
       else if (near(a, sp[sp.length - 1], t)) open = sp.concat(open);
       else if (near(a, sp[0], t)) open = sp.slice().reverse().concat(open);
-      else { open = sp; say("Started a new line (it didn't start at an end of the unfinished one)."); }
+      else { say("Start at one of the two yellow dots to go on with your line, or press Close outline.", true); draw(); return; }
     } else open = sp;
-    if (open.length > 2 && ((near(open[0], open[open.length - 1], t) && pathLen(open) > 4 * t) || (autoClose && pathLen(open) > 3 * t))) closeOpen();
-    else syncOpen();
+    if (open.length > 2 && ((near(open[0], open[open.length - 1], t) && pathLen(open) > (open === sp && CK.parsePts(api.get()).length > 2 ? 2.5 : 4) * t) || (autoClose && pathLen(open) > 3 * t))) closeOpen(before);
+    else { record(before); syncOpen(); }
   }
-  function closeOpen() {
-    if (!open || open.length < 3) { open = null; syncOpen(); return; }
-    let poly = CK.rdpClosed(open, 0.15); open = null; syncOpen();
-    const cur0 = CK.parsePts(api.get()), snap = snapshot();
+  // a stroke that starts and ends on the outline redraws that section. Both ends may be on opposite edges of a thin shaft, a few pixels
+  // apart: every place the ends could mean is tried, and the stretch most like the stroke is the one replaced.
+  function redrawSection(sp) {
+    const p = CK.parsePts(api.get()), n = p.length, t = tolMm(11);
+    if (open || drawAdd || autoClose || cleared || n < 3 || sp.length < 3) return false;
+    const spots = q => { const D = p.map((a, k) => { const s = segPt(q[0], q[1], a, p[(k + 1) % n]); return { d: s.d, k, at: Math.hypot(s.x - a[0], s.y - a[1]) }; });
+      return D.filter((s, k) => s.d <= t && s.d <= D[(k + n - 1) % n].d && s.d <= D[(k + 1) % n].d); };   // the nearest place of each edge within reach
+    const As = spots(sp[0]), Zs = spots(sp[sp.length - 1]); if (!As.length || !Zs.length) return false;
+    const walk = (i, j) => { const out = []; for (let k = (i + 1) % n, c = 0; c < n; k = (k + 1) % n, c++) { out.push(p[k]); if (k === j) break; } return out; };
+    const thin = (P, st) => { const out = []; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / st)); for (let j = 0; j < m; j++) out.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m]); } out.push(P[P.length - 1]); return out; };
+    const line = thin(sp, Math.max(0.5, pathLen(sp) / 80)), mean = (A, B) => A.reduce((s, a) => s + Math.min(...B.map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))), 0) / A.length;
+    const far = arc => { const L = [sp[0], ...arc, sp[sp.length - 1]], M = thin(L, Math.max(0.5, pathLen(L) / 120)); return mean(M, line) + mean(line, M); };
+    let best = null;
+    for (const A of As) for (const Z of Zs) { const same = A.k === Z.k, fwdEmpty = same && A.at <= Z.at, backEmpty = same && !fwdEmpty;
+      const F = fwdEmpty ? [] : walk(A.k, Z.k), B = backEmpty ? [] : walk(Z.k, A.k), f = far(F), b = far([...B].reverse());   // the outline from the stroke's start to its end, and back round
+      if (!best || Math.min(f, b) < best.d) best = { d: Math.min(f, b), F, B, fwd: f <= b, gone: f <= b ? F : B }; }
+    // a loop that ends on the edge it started from is a new shape when it is big; so is one that replaces next to nothing, or runs a
+    // different way from the stretch it would replace. One that ends on the opposite edge of the shaft redraws that end of the pick.
+    if (near(sp[0], sp[sp.length - 1], t)) {
+      const least = L => L.reduce((a, b) => b.d < a.d ? b : a), A = least(As), Z = least(Zs), run = pathLen([sp[0], ...walk(A.k, Z.k), sp[sp.length - 1]]), all = pathLen([...p, p[0]]);
+      const sameEdge = A.k === Z.k || Math.min(run, all - run) < 2 * t, old = [sp[0], ...best.gone, sp[sp.length - 1]];
+      const way = L => { const M = thin(L, 0.5); return [0, 1].map(k => M.reduce((a, q) => a + q[k], 0) / M.length - sp[0][k]); }, a = way(sp), b = way(old);
+      if ((sameEdge && bbox(sp).w >= 0.25 * bbox(p).w) || pathLen(old) < 0.35 * pathLen(sp) || a[0] * b[0] + a[1] * b[1] < 0.3 * Math.hypot(...a) * Math.hypot(...b)) return false; }
+    let s = sp; for (let k = 0; k < 2; k++) s = s.map((q, i) => i && i < s.length - 1 ? [(s[i - 1][0] + 2 * q[0] + s[i + 1][0]) / 4, (s[i - 1][1] + 2 * q[1] + s[i + 1][1]) / 4] : q);   // take out the hand's jitter
+    s = CK.rdp(s, 0.06);
+    const next = best.fwd ? s.concat(best.B) : s.slice().reverse().concat(best.F);
+    if (!edit(next)) return false;
+    say("Redrew that section. Undo brings it back."); return true;
+  }
+  function closeOpen(before) {
+    const snap = before && before.s !== undefined ? before : snapshot();   // Undo brings the unfinished line back
+    if (!open) return;
+    if (open.length < 3) { if (before && before.s !== undefined) record(before); syncOpen(); say("That line is too short to close. Go on from one of the yellow dots.", true); return; }
+    const hand = open.map((q, i, A) => { const a = A[(i + A.length - 1) % A.length], b = A[(i + 1) % A.length]; return i && i < A.length - 1 ? [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4] : q; });   // the hand's jitter
+    let poly = CK.rdpClosed(hand, 0.08);
+    if (poly.length < 3 || Math.min(bbox(poly).w, bbox(poly).h) < 0.3) { if (before && before.s !== undefined) record(before); syncOpen(); say("That line has no width yet, so it cannot be closed. Draw the other side too.", true); return; }
+    const cur0 = CK.parsePts(api.get());
+    if (!drawAdd && cur0.length >= 3 && bbox(poly).w < 0.15 * bbox(cur0).w && bbox(poly).h < 3 * bbox(cur0).h) {   // a slip must not wipe the pick
+      open = null; syncOpen(); say("That loop is too small to be a new pick, so nothing was changed. To redraw a part, start and end your line on the outline.", true); return; }
+    open = null; syncOpen(); if (traced && !drawAdd) api.setField("olSmooth", 0, false);
     if (drawAdd && cur0.length >= 3) { const u = union([cur0, poly]); if (!u) { say("Could not combine the shapes."); return; } poly = u.pts; if (u.dropped) say("The new shape doesn't touch the outline: only the bigger piece is kept."); }
     // replacing a drawn or traced outline keeps the old one as a grey spare shape (the Select tool can bring it back)
     const keep = !drawAdd && cur0.length >= 3 && (traced || handEdited);
@@ -932,7 +1084,7 @@ window.CKFreehand = (() => {
     if (poly.length >= 3 && edit(poly, snap)) { if (keep) say("New outline. The old one is kept as a grey spare shape: pick between them with Select."); }
     else if (keep) spares.pop();
   }
-  function syncOpen() { warnEl.textContent = open ? "Outline not closed yet: keep drawing from either end (yellow dots) until the ends meet, or press Close outline." : ""; closeBtn.disabled = !open; draw(); }
+  function syncOpen() { warnEl.textContent = open ? "Outline not closed yet: keep drawing from either end (yellow dots) until the ends meet, or press Close outline." : ""; closeBtn.disabled = !open; dopts.hidden = !open; if (baseline) baseline.op = open && open.map(q => q.slice()); draw(); if (api.changed) api.changed(); }
   // union of closed shapes: fill them on a fine grid, keep the outer edge of the biggest joined piece
   function union(polys) {
     const all = polys.flat(), b = bbox(all), res = Math.max(0.02, Math.max(b.w, b.h) / 2400), pad = 3;
@@ -1019,7 +1171,7 @@ window.CKFreehand = (() => {
 
     // options that only matter while Draw is active
     dopts = mk("div", "dopts"); wrap.appendChild(dopts);
-    closeBtn = btn(dopts, "Close outline", closeOpen, "Join the two ends of the unfinished line with a straight line"); closeBtn.disabled = true;
+    closeBtn = btn(dopts, "Close outline", () => closeOpen(), "Join the two ends of the unfinished line with a straight line"); closeBtn.disabled = true;
     const acBtn = btn(dopts, "Auto-close", () => { autoClose = !autoClose; acBtn.classList.toggle("on", autoClose); acBtn.setAttribute("aria-pressed", autoClose);
       if (autoClose && open) closeOpen(); }, "On: every stroke closes itself (a straight line joins its ends). Off: build the outline from several strokes, then press Close outline.");
     acBtn.setAttribute("aria-pressed", "false");
@@ -1033,7 +1185,8 @@ window.CKFreehand = (() => {
     sopts.appendChild(mk("span", "lbl cnt", "Nothing selected"));
     const sb = (txt, fn, tip, need) => { const b = btn(sopts, txt, fn, tip); if (need) b.dataset.need = need; return b; };
     sb("All", () => { const p = selPts(); sel = new Set(p.map((_, i) => i)); selSpare = -1; syncSelBar(); draw(); }, "Select every point (A)");
-    sb("None", () => { sel = new Set(); selSpare = -1; syncSelBar(); draw(); }, "Clear the selection (Esc)");
+    const am = sb("Add more", () => { addSel = !addSel; am.classList.toggle("on", addSel); am.setAttribute("aria-pressed", addSel); }, "On: each click or box adds to the selection (same as holding Ctrl)"); am.setAttribute("aria-pressed", "false");
+    sb("None", () => { sel = new Set(); selSpare = -1; syncSelBar(); draw(); }, "Clear the selection (Esc)", "any");
     sb("Delete", selDelete, "Remove the selected points (Delete key)", "pts");
     sb("Smooth", selSmooth, "Average the selected points with their neighbours (press again for more)", "pts");
     sb("Straighten", selStraighten, "Make each selected section a straight line between its two ends", "pts");
@@ -1043,10 +1196,16 @@ window.CKFreehand = (() => {
 
     const body = mk("div", "body"); wrap.appendChild(body);
     const stage = mk("div", "stage"); body.appendChild(stage);
-    cv = mk("canvas"); cv.width = W; cv.height = H; stage.appendChild(cv); ctx = cv.getContext("2d");
-    warnEl = mk("div", "warn"); stage.appendChild(warnEl);
+    const glass = mk("div", "glass"); stage.appendChild(glass);
+    cv = mk("canvas"); cv.width = W; cv.height = H; glass.appendChild(cv); ctx = cv.getContext("2d");
+    const zb = mk("div", "zoom"); stage.appendChild(zb); zb.setAttribute("role", "group"); zb.setAttribute("aria-label", "Zoom");
+    [["−", "Zoom out", () => zoomBy(1 / 1.4)], ["+", "Zoom in", () => zoomBy(1.4)], ["Fit", "Show the whole outline", () => { manual = false; refit(true); draw(); }], ["Tip", "Zoom to the working end", zoomTip]]
+      .forEach(([x, tip, fn]) => { const b = btn(zb, x, fn, tip); b.setAttribute("aria-label", tip); });
+    warnEl = mk("div", "warn"); warnEl.setAttribute("role", "status"); stage.appendChild(warnEl); stage.append(dopts, sopts);
+    cv.tabIndex = 0; cv.setAttribute("role", "application"); cv.setAttribute("aria-label", "Outline editor. Left and right arrows step through the points, Enter picks a point up or puts it down, arrow keys move it by 0.1 mm, with Shift by 1 mm.");
+    cv.addEventListener("keydown", keyPoint);
     helpEl = mk("div", "help"); stage.appendChild(helpEl);
-    st = mk("div", "st"); stage.appendChild(st);
+    st = mk("div", "st"); st.setAttribute("role", "status"); stage.appendChild(st);
 
     // Image & trace panel (only with an image loaded)
     const side = mk("div", "side"); body.appendChild(side);
@@ -1066,16 +1225,17 @@ window.CKFreehand = (() => {
       handle: idb(pm, "ck-photo-mix-handle", "Handle only", () => setMix("handle"), "The photo shows the handle: the neck, shaft and tip come from the Shaft and Tip fields"),
     };
     const p2 = mk("div", "sec"); phBox.appendChild(p2);
-    p2.appendChild(mk("div", "cap", "Crop and turn"));
+    p2.appendChild(mk("div", "q", "Crop close round it"));
+    adj = mk("details", "sub"); adj.id = "ck-photo-adjust"; adj.appendChild(mk("summary", "", "Adjust photo and trace")); const a2 = mk("div", "sec"), pr1b = mk("div", "btns"); a2.append(mk("div", "cap", "Photo"), pr1b); adj.appendChild(a2);
     const pr1 = mk("div", "btns"); p2.appendChild(pr1);
     modeBtns.crop = idb(pr1, "ck-photo-crop", "Crop", () => setMode("crop"), "Drag the handles (or drag a new box) round the pick; only the part inside is traced");
-    idb(pr1, "ck-photo-crop-all", "Whole photo", () => { if (img && ph.crop) { setCrop({ x0: 0, y0: 0, x1: rotC.width, y1: rotC.height }); } }, "Undo the crop: use the whole photo");
-    idb(pr1, "ck-photo-rot-ccw", "⟲ 90°", () => img && setRot(ph.rot - 90), "Turn the photo a quarter turn anticlockwise");
+    idb(pr1b, "ck-photo-crop-all", "Whole photo", () => { if (img && ph.crop) { setCrop({ x0: 0, y0: 0, x1: rotC.width, y1: rotC.height }); } }, "Undo the crop: use the whole photo");
+    idb(pr1b, "ck-photo-rot-ccw", "⟲ 90°", () => img && setRot(ph.rot - 90), "Turn the photo a quarter turn anticlockwise");
     idb(pr1, "ck-photo-rot-cw", "⟳ 90°", () => img && setRot(ph.rot + 90), "Turn the photo a quarter turn clockwise");
-    idb(pr1, "ck-photo-flip", "Flip ⇆", flipPhoto, "Mirror the photo left to right (for a photo with the tip on the left)");
+    idb(pr1b, "ck-photo-flip", "Flip ⇆", flipPhoto, "Mirror the photo left to right (for a photo with the tip on the left)");
     modeBtns.level = idb(pr1, "ck-photo-straighten", "Straighten", () => setMode("level"), "Drag a line along an edge that should be level (e.g. the pick's bottom edge); the photo turns to make it horizontal");
     phAng = mk("input"); phAng.type = "range"; phAng.min = -45; phAng.max = 45; phAng.step = 0.1; phAng.value = 0; phAng.id = "ck-photo-angle";
-    slider(p2, "Fine turn (°)", phAng, "Turn the photo by a few degrees");
+    slider(a2, "Fine turn (°)", phAng, "Turn the photo by a few degrees");
     let angPending = null, angPushed = false, angBase = 0;
     phAng.addEventListener("input", () => {
       if (!img) return; phAng._o.textContent = phAng.value;
@@ -1085,7 +1245,12 @@ window.CKFreehand = (() => {
     });
     phAng.addEventListener("change", () => { angPushed = false; });
     const p3 = mk("div", "sec"); phBox.appendChild(p3);
-    p3.appendChild(mk("div", "cap", "True size (optional)"));
+    p3.appendChild(mk("div", "q", "Real size"));
+    const pl = mk("div", "row"); p3.appendChild(pl); phLen = mk("input"); phLen.type = "number"; phLen.min = 5; phLen.max = 250; phLen.step = 0.1; phLen.id = "ck-photo-len"; phLen.placeholder = "mm"; phLen.inputMode = "decimal";
+    phLen.addEventListener("change", () => { const v = +phLen.value; if (!(v > 0)) { if (sizeSet) pushUndo(); sizeSet = false; if (api.changed) api.changed(); return; } pushUndo(); sizeSet = true; if (ph.scale) { pushPhoto(); ph.scale = null; phLine = null; }
+      ownSet("olLen", v); syncPhotoUI(); if (Math.abs(api.getLen() - v) > 0.01) { phLen.value = api.getLen(); say(`The length must be ${api.lenRange().join("–")} mm.`, true); } });
+    lab(pl, "Length of what the photo shows", phLen, "Measure the real part with a ruler or caliper"); pl.appendChild(mk("span", "", "mm"));
+    p3.appendChild(mk("div", "help", "Or press Measure and drag across something in the photo you know the size of."));
     const pr3 = mk("div", "row"); p3.appendChild(pr3);
     modeBtns.measure = idb(pr3, "ck-photo-scale", "Measure", () => setMode("measure"), "Drag a line across something of known length in the photo (a ruler, the pick's width), then type that length");
     phMm = mk("input"); phMm.type = "number"; phMm.min = 0.1; phMm.step = 0.1; phMm.id = "ck-photo-scale-mm"; phMm.placeholder = "mm";
@@ -1097,8 +1262,10 @@ window.CKFreehand = (() => {
     idb(pr3, "ck-photo-scale-set", "Set scale", setS, "Use this length to size the trace");
     idb(pr3, "ck-photo-scale-clear", "Clear scale", () => { if (ph.scale) { pushPhoto(); ph.scale = null; phLine = null; syncPhotoUI(); draw(); say("Scale cleared: the trace is sized by the length field."); } }, "Forget the measured scale");
     phInfo = mk("div", "help"); phInfo.id = "ck-photo-scale-info"; p3.appendChild(phInfo);
+    const p4 = mk("div", "row"); p4.style.marginTop = "14px"; phBox.appendChild(p4);
+    phMsg = mk("div", "st"); phMsg.id = "ck-photo-msg"; phMsg.setAttribute("role", "status"); phBox.appendChild(phMsg); phBox.appendChild(adj);
     // trace: what kind of photo, and one Detail slider (the separate settings are in Image & trace)
-    const p5 = mk("div", "sec"); p5.id = "ck-photo-tracebox"; phBox.appendChild(p5);
+    const p5 = mk("div", "sec"); p5.id = "ck-photo-tracebox"; adj.appendChild(p5);
     p5.appendChild(mk("div", "cap", "Trace"));
     const pk = mk("div", "seg"); p5.appendChild(pk);
     kindBtns = {
@@ -1109,9 +1276,8 @@ window.CKFreehand = (() => {
     detIn = mk("input"); detIn.type = "range"; detIn.min = 0; detIn.max = 10; detIn.step = 1; detIn.value = 5; detIn.id = "ck-photo-detail";
     slider(p5, "Detail", detIn, "Less: a smoother, simpler outline. More: follows small features (and photo noise). Moves threshold, blur, clean-up and smoothing together");
     detIn.addEventListener("input", () => { detail = +detIn.value; applyDetail(); });
-    p5.appendChild(mk("div", "help", "Less detail: a smoother outline. More: follows small features. The separate settings are under Image & trace."));
-    const p4 = mk("div", "row"); p4.style.marginTop = "8px"; phBox.appendChild(p4);
-    const ptr = idb(p4, "ck-photo-trace", "Trace image", () => { trace(false); if (traced && photoMode()) setMode("move"); }, "Trace the pick from the prepared photo"); ptr.classList.add("pri");
+    p5.appendChild(mk("div", "help", "Less detail: a smoother outline. More: follows small features. The separate settings are under Advanced."));
+    const ptr = idb(p4, "ck-photo-trace", "Trace image", () => { trace(false); if (traced && photoMode()) setMode("move"); if (traced && !photoFresh) showCanvas(); }, "Trace the pick from the prepared photo"); ptr.classList.add("pri");
     phUndoBtn = idb(p4, "ck-photo-undo", "Undo photo", undoPhoto, "Undo the last crop, turn or scale");
     idb(p4, "ck-photo-reset", "Reset photo", resetPhoto, "Back to the photo as imported: no crop, no turn, no scale");
 
@@ -1170,8 +1336,8 @@ window.CKFreehand = (() => {
     const oo = mk("input"); oo.type = "range"; oo.min = 0; oo.max = 1; oo.step = 0.05; oo.value = olOp; oo.addEventListener("input", () => { olOp = +oo.value; draw(); }); slider(sg2, "Outline fill opacity", oo);
     io.addEventListener("input", () => { io._o.textContent = io.value; }); oo.addEventListener("input", () => { oo._o.textContent = oo.value; });
     const r5 = mk("div", "row"); r5.style.marginTop = "8px"; ctl.appendChild(r5);
-    btn(r5, "Clear image", () => { const pm = photoMode() || ["seed", "bgpick"].includes(mode); img = null; src = null; base = rotC = null; phLine = null; phUndo.length = 0;
-      ph = { rot: 0, crop: null, scale: null, flip: false }; lastComp = null; if (pm) setMode("draw"); syncImgUI(); syncPhotoUI(); say(""); refit(); draw(); }, "Remove the image (the outline stays)");
+    btn(r5, "Clear image", () => { photoFresh = false; const pm = photoMode() || ["seed", "bgpick"].includes(mode); img = null; src = null; base = rotC = null; phLine = null; phUndo.length = 0;
+      ph = { rot: 0, crop: null, scale: null, flip: false }; lastComp = null; if (pm) setMode("draw"); syncImgUI(); syncPhotoUI(); say(""); refit(); draw(); if (api.changed) api.changed(); }, "Remove the image (the outline stays)");
 
     cv.addEventListener("pointerdown", onDown);
     cv.addEventListener("pointermove", onMove);
@@ -1180,8 +1346,8 @@ window.CKFreehand = (() => {
     cv.addEventListener("contextmenu", e => e.preventDefault());
     cv.addEventListener("wheel", onWheel, { passive: false });
     addEventListener("keydown", e => {
-      if (e.key === "Escape" && open) { open = null; syncOpen(); return; }
       const typing = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "") || (e.target && e.target.isContentEditable);
+      if (e.key === "Escape" && open && !typing && wrapEl.offsetParent !== null) { pushUndo(); open = null; syncOpen(); return; }
       if ((e.ctrlKey || e.metaKey) && !typing && !e.altKey && wrapEl.offsetParent !== null) {
         const k = e.key.toLowerCase();
         if (k === "z" && !e.shiftKey) { e.preventDefault(); doUndo(); return; }
@@ -1194,33 +1360,33 @@ window.CKFreehand = (() => {
       }
       if (e.key === "Escape" && big) setBig(false);
     });
-    addEventListener("resize", () => { if (big) sizeCanvas(); });
+    if (window.ResizeObserver) new ResizeObserver(() => sizeCanvas()).observe(cv);   // also when the editor is shown
+    addEventListener("resize", () => sizeCanvas());
     wrapEl = wrap; ui = wrap; setMode("draw");
   }
   function setMode(m) {
-    if (m !== "draw" && open) { say("The unfinished line was closed with a straight line between its ends."); closeOpen(); }
     if (["crop", "level", "measure"].includes(m) && !img) { say("Import an image first."); return; }
     const wasPhoto = photoMode();
-    mode = m; for (const k in modeBtns) modeBtns[k].classList.toggle("on", k === m);
+    mode = m; for (const k in modeBtns) { modeBtns[k].classList.toggle("on", k === m); modeBtns[k].setAttribute("aria-pressed", k === m); }
     if (cv) cv.style.cursor = CURSOR[m];
-    if (dopts) dopts.hidden = m !== "draw";
+    if (dopts) dopts.hidden = !open;
     if (sopts) { sopts.hidden = m !== "sel"; syncSelBar(); }
     if (m !== "sel") { box = null; }
-    if (ui && wasPhoto !== photoMode()) sizeCanvas();
+    if (ui && wasPhoto !== photoMode()) sizeCanvas(true);
     if (helpEl) helpEl.innerHTML = ({
-      draw: "<b>Draw:</b> draw in as many strokes as you like; carry on from either end (yellow dots) and the outline closes when the ends meet, or press Close outline.",
-      sel: "<b>Select:</b> click a point or a line, Ctrl+click to add, drag a box round several, double-click for the whole shape. Drag a selected point to move the selection; Delete, Smooth or Straighten work on it. Click a grey spare shape to choose it.",
-      crop: "<b>Crop:</b> drag the yellow handles (or drag a new box) round the pick. Only the part inside is traced.",
-      level: "<b>Straighten:</b> drag a line along an edge that should be level, such as the pick's bottom edge; the photo turns so that line is horizontal.",
-      measure: "<b>Measure:</b> drag a line across something of known length (a ruler, a coin), then type its length in mm and press Set scale.",
-      move: "<b>Move:</b> drag a red point. Double-click a line to add a point, a point to delete it.",
-      add: "<b>Add:</b> click on or near the outline; the point goes exactly where you click. Fine-tune it with Move.",
-      del: "<b>Delete:</b> click a red point to remove it.",
-      padd: "<b>Paint to add:</b> paint over the parts of the pick the trace missed; it traces again when you let go.",
-      pdel: "<b>Paint to remove:</b> paint over background the trace took in; it traces again when you let go.",
-      seed: "<b>Click the part:</b> click on the pick in the image; the trace keeps the shape under the cross.",
-      bgpick: "<b>Pick background:</b> click the background; the trace then keeps whatever looks different from it.",
-    })[m] + " <span title=\"Scroll to zoom, Shift+drag or middle button to pan, Fit view to reset\">Scroll = zoom · Shift+drag = pan.</span> Smoothing, straightening and holes are in the fields.";
+      draw: "<b>Redraw a part:</b> start and end your line on the outline. <b>New shape:</b> draw all the way round.",
+      sel: "<b>Select:</b> tap a point or line, or drag a box. Then drag it, or use the buttons above.",
+      crop: "<b>Crop:</b> drag the yellow corners close round the pick.",
+      level: "<b>Straighten:</b> drag a line along an edge that should be level.",
+      measure: "<b>Measure:</b> drag a line across a known length, then type it in mm.",
+      move: "<b>Move:</b> drag a point; drag an empty spot to move the view. Double-tap a line to add a point, a point to delete it.",
+      add: "<b>Add:</b> tap on or near the outline.",
+      del: "<b>Delete:</b> tap a point to remove it.",
+      padd: "<b>Paint to add:</b> paint over what the trace missed.",
+      pdel: "<b>Paint to remove:</b> paint over background the trace took in.",
+      seed: "<b>Click the part:</b> tap the pick in the photo.",
+      bgpick: "<b>Pick background:</b> tap the background; the trace keeps what looks different.",
+    })[m] + (matchMedia("(pointer:coarse)").matches ? " <span>Pinch to zoom, two fingers to move the view.</span>" : " <span>Scroll to zoom, Shift+drag to move the view.</span>");
     if (ui) draw();
   }
 
@@ -1242,19 +1408,26 @@ window.CKFreehand = (() => {
           api.setQuiet(CK.ptsToStr(n.pts));
           if (img) { img.x = (img.x + n.dx) * n.k; img.y = (img.y + n.dy) * n.k; img.w *= n.k; syncImgUI(); if (ph.scale && !mixing) { ph.scale = kpx(); syncPhotoUI(); } }
           spares = spares.map(s => s.map(q => [(q[0] + n.dx) * n.k, (q[1] + n.dy) * n.k]));
+          if (open) open = open.map(q => [(q[0] + n.dx) * n.k, (q[1] + n.dy) * n.k]);
         }
       }
       refit();
     }
+    if (sizeSet && document.activeElement !== phLen) phLen.value = api.getLen();
     if (!restoring && !drag && !stroke && !split) baseline = snapshot();
     draw();
   }
 
   // _state: read-only view of the editor for browser tests (canvas mapping, photo state)
   const _state = () => ({ view, W, H, mode, img: img && { x: img.x, y: img.y, w: img.w, h: imgH() }, full: img && rotC ? fullRect() : null, ph: { ...ph },
-    sel: [...sel], spares: spares.length, selSpare, undo: undo.length, phUndo: phUndo.length, traced, cleared });
+    sel: [...sel], spares: spares.length, selSpare, undo: undo.length, phUndo: phUndo.length, traced, cleared, open });
   // Undo step before a preset / Reset all replaces the outline (site/customizer.js)
   const isEmpty = () => cleared && CK.parsePts(api ? api.get() : "").length < 3;
   const unclear = () => { cleared = false; };
-  return { mount, render, isEmpty, unclear, checkpoint, _state, _t: { bbox, normalise, isNormal, level, nearestVertex, insertPoint, deletePoint, makeMask, traceMask, midYAt, smoothRing } };
+  // what is not finished yet, for the Export step: an open line, a photo without a trace; guess: a trace sized without a measurement
+  const pending = () => ({ open: !!open, photo: !!img && photoFresh, guess: !!img && traced && !ph.scale && !sizeSet, traced: !!img && traced });
+  const blank = () => { cleared = true; };   // the next outline starts empty instead of as the pick from the settings
+  function showCanvas() { const r = cv.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 70) ui.scrollIntoView({ block: "start" }); }
+  const dropOpen = () => { clearTimeout(pvTimer); handEdited = true; photoFresh = false; sizeSet = false; if (phLen) phLen.value = ""; if (open) { open = null; if (ui) syncOpen(); } };   // another design was loaded
+  return { mount, render, pending, sized: () => !!img && sizeSet, blank, showCanvas, closeOpen: () => closeOpen(), dropOpen, isEmpty, unclear, checkpoint, _state, _t: { bbox, normalise, isNormal, level, nearestVertex, insertPoint, deletePoint, makeMask, traceMask, midYAt, smoothRing } };
 })();

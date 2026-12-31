@@ -29,7 +29,7 @@
   btn.addEventListener('click', e => {
     e.preventDefault();
     if (typeof window.ckState !== 'function') { alert('The customiser is not ready yet.'); return; }
-    msg.textContent = '';
+    msg.textContent = window.ckState().blocked || '';
     d.showModal();
   });
 
@@ -39,6 +39,7 @@
     const v = n => f.elements[n].value.trim();
     if (!v('title')) { msg.textContent = 'Give the design a title.'; return; }
     if (!f.elements.agree.checked) { msg.textContent = 'Tick the box to agree to CC BY 4.0 sharing.'; return; }
+    if (st && st.blocked) { msg.textContent = st.blocked; return; }
     if (!st || !st.query) { msg.textContent = 'Nothing to submit yet: make a design first.'; return; }
     const data = { format: 'lockpick-design/1', title: v('title'), credit: v('credit'), notes: v('notes'), licence: 'CC-BY-4.0',
                    created: new Date().toISOString(), tool: st.tool, query: st.query, values: st.values };

@@ -279,6 +279,23 @@ def xacto_flat_edge(tipf, sl, sh):
     return q, [(TL - TANG_HOLE_X + q.bounds[0] - p.bounds[0], -TW / 2 + q.bounds[1] - p.bounds[1])]
 
 
+def full_flush(tipf, sl, sh):
+    """Flat-handle pick flush with the bottom of the handle: the pick's lowest point sits on the handle's bottom line, so the
+    part lies flat on a straight edge. With a flat-bottomed tip the whole underside is one straight line. Returns (polygon,
+    holes) in the placed frame."""
+    neck_half = max(sh / 2, 0.7) + 0.5
+    base, x0, holes = full_handle(neck_half)
+    tip, _ = tipf(x0 + sl)
+    work = unary_union([shaft(x0 + 6, sl - 5.5, sh), tip])
+    dy = 4.5 - work.bounds[3]
+    neck = smooth_neck(62.0 - 4, 4.5, x0 + 10, sh / 2, dy)
+    p = clean(unary_union([base.intersection(box(-1, -50, 62.0 - 3, 50)), neck, translate(work, 0, dy)]))
+    assert abs(p.bounds[3] - 4.5) < 0.01, "pick is not flush with the handle"
+    q = place(p)
+    dx, dyp = q.bounds[0] - p.bounds[0], q.bounds[1] - p.bounds[1]
+    return q, [(hx + dx, hy + dyp) for hx, hy in holes]
+
+
 def drill(p, holes, web=1.2, r=None):
     """Cut the handle holes; refuse if any hole leaves less than `web` mm of metal round it."""
     for hx, hy in holes:
@@ -371,6 +388,18 @@ for ident, lock, note, p, holes in build_other("full"):
     record(full_id, "other-lock-picks", ph, f1 + f2, lock_type=lock, handle="full-handle", note=note, shaft_mm=SHAFT[ident],
            holes_mm=[[round(x, 3), round(y, 3)] for x, y in holes])
     other_holes[full_id], other_plain[full_id] = ph, p
+for old in OUTO.glob("*__full-handle-flush__*"):
+    old.unlink()
+for ident, lock, tipf, sl, sh, note in OTHER:        # flush version: the pick runs along the bottom of the handle (combs already do)
+    if ident.startswith("pin-comb-"):
+        continue
+    full_id = f"{ident}__full-handle-flush"
+    p, holes = full_flush(tipf, sl, sh)
+    ph, title = drill(p, holes), "Flat-handle pick, flush with the bottom of the handle"
+    f1 = write_pair(OUTO / (full_id + "__holes-3.40mm-at-15-50"), [(full_id, ph)], title=title)
+    f2 = write_pair(OUTO / (full_id + "__no-holes"), [(full_id, p)], title=title)
+    record(full_id, "other-lock-picks", ph, f1 + f2, lock_type=lock, handle="full-handle-flush", note=note, shaft_mm=sh,
+           holes_mm=[[round(x, 3), round(y, 3)] for x, y in holes])
 for old in [*OUTO.glob("*__xacto__tang-*"), *OUTO.glob("*__xacto-flat-edge__*")]:
     old.unlink()
 for ident, lock, note, p, tholes in build_other("xacto"):

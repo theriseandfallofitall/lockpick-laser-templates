@@ -1,10 +1,10 @@
 {
  "summary": {
-  "checked_stems": 355,
+  "checked_stems": 427,
   "with_issues": 0,
   "issue_counts": {},
   "too_wide_for_hacksaw": [
-   "generated/lock-tools/circlip-wrench__plugs-10.1-13__steel-0.80mm",
+   "generated/lock-tools/circlip-wrench__plugs-10.3-13__steel-0.80mm",
    "generated/tension-tools-v2/ADV__Z-bar-TOK-plus-BOK",
    "generated/tension-tools-v2/ADV__comb-bar-kwikset-5-pin",
    "generated/tension-tools-v2/ADV__comb-bar-schlage-5-pin",
@@ -1865,7 +1865,7 @@
    "area_mm2": 2743.844
   },
   {
-   "stem": "generated/lock-tools/circlip-wrench__plugs-10.1-13__steel-0.80mm",
+   "stem": "generated/lock-tools/circlip-wrench__plugs-10.3-13__steel-0.80mm",
    "issues": [],
    "svg_bbox_mm": [
     127.0,
@@ -1878,8 +1878,42 @@
     127.0,
     22.0
    ],
-   "area_mm2": 2126.559,
+   "area_mm2": 2128.034,
    "fits_hacksaw_12.7mm": false
+  },
+  {
+   "stem": "generated/other-lock-picks/dimple-flat-flag__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    128.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    128.0,
+    9.0
+   ],
+   "area_mm2": 712.147,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/dimple-flat-flag__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    128.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    128.0,
+    9.0
+   ],
+   "area_mm2": 730.298,
+   "fits_hacksaw_12.7mm": true
   },
   {
    "stem": "generated/other-lock-picks/dimple-flat-flag__full-handle__holes-3.40mm-at-15-50",
@@ -1981,6 +2015,40 @@
     4.0
    ],
    "area_mm2": 291.991,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/half-diamond-deep__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    125.365,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    125.365,
+    9.0
+   ],
+   "area_mm2": 691.178,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/half-diamond-deep__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    125.365,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    125.365,
+    9.0
+   ],
+   "area_mm2": 709.329,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -2086,6 +2154,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/half-diamond-large__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    125.655,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    125.655,
+    9.0
+   ],
+   "area_mm2": 690.548,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/half-diamond-large__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    125.655,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    125.655,
+    9.0
+   ],
+   "area_mm2": 708.699,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/half-diamond-large__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -2185,6 +2287,40 @@
     10.0
    ],
    "area_mm2": 215.008,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/half-diamond-medium__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    124.545,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    124.545,
+    9.0
+   ],
+   "area_mm2": 686.656,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/half-diamond-medium__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    124.545,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    124.545,
+    9.0
+   ],
+   "area_mm2": 704.807,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -2290,6 +2426,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/half-diamond-small__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.805,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    123.805,
+    9.0
+   ],
+   "area_mm2": 684.437,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/half-diamond-small__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.805,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    123.805,
+    9.0
+   ],
+   "area_mm2": 702.588,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/half-diamond-small__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -2389,6 +2559,40 @@
     10.0
    ],
    "area_mm2": 208.904,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-deep__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    122.707,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    122.707,
+    9.0
+   ],
+   "area_mm2": 684.029,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-deep__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    122.707,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    122.707,
+    9.0
+   ],
+   "area_mm2": 702.18,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -2494,6 +2698,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/hook-medium__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    122.457,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    122.457,
+    9.0
+   ],
+   "area_mm2": 682.662,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-medium__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    122.457,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    122.457,
+    9.0
+   ],
+   "area_mm2": 700.813,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/hook-medium__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -2593,6 +2831,40 @@
     10.0
    ],
    "area_mm2": 207.131,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-offset__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.206,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    123.206,
+    9.0
+   ],
+   "area_mm2": 682.912,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-offset__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.206,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    123.206,
+    9.0
+   ],
+   "area_mm2": 701.063,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -2698,6 +2970,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/hook-short__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    122.17,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    122.17,
+    9.0
+   ],
+   "area_mm2": 681.493,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-short__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    122.17,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    122.17,
+    9.0
+   ],
+   "area_mm2": 699.644,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/hook-short__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -2797,6 +3103,40 @@
     10.0
    ],
    "area_mm2": 205.963,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-1.2__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.008,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    123.008,
+    9.0
+   ],
+   "area_mm2": 681.425,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-1.2__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.008,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    123.008,
+    9.0
+   ],
+   "area_mm2": 699.577,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -2902,6 +3242,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/hook-swept-1.6__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.328,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    123.328,
+    9.0
+   ],
+   "area_mm2": 681.983,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-1.6__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.328,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    123.328,
+    9.0
+   ],
+   "area_mm2": 700.134,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/hook-swept-1.6__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -3001,6 +3375,40 @@
     10.0
    ],
    "area_mm2": 206.453,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-2.0__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.648,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    123.648,
+    9.0
+   ],
+   "area_mm2": 682.559,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-2.0__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    123.648,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    123.648,
+    9.0
+   ],
+   "area_mm2": 700.71,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -3106,6 +3514,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/hook-swept-2.5__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    124.049,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    124.049,
+    9.0
+   ],
+   "area_mm2": 683.29,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-2.5__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    124.049,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    124.049,
+    9.0
+   ],
+   "area_mm2": 701.442,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/hook-swept-2.5__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -3205,6 +3647,40 @@
     10.0
    ],
    "area_mm2": 207.777,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-3.0__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    124.45,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    124.449,
+    9.0
+   ],
+   "area_mm2": 684.004,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-3.0__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    124.45,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    124.449,
+    9.0
+   ],
+   "area_mm2": 702.155,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -3310,6 +3786,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/hook-swept-3.5__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    124.85,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    124.849,
+    9.0
+   ],
+   "area_mm2": 684.749,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-3.5__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    124.85,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    124.849,
+    9.0
+   ],
+   "area_mm2": 702.9,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/hook-swept-3.5__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -3409,6 +3919,40 @@
     10.0
    ],
    "area_mm2": 209.231,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-4.0__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    125.249,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    125.249,
+    9.0
+   ],
+   "area_mm2": 685.507,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-4.0__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    125.249,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    125.249,
+    9.0
+   ],
+   "area_mm2": 703.658,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -3514,6 +4058,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/hook-swept-5.0__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    126.049,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    126.049,
+    9.0
+   ],
+   "area_mm2": 687.017,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/hook-swept-5.0__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    126.049,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    126.049,
+    9.0
+   ],
+   "area_mm2": 705.168,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/hook-swept-5.0__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -3616,6 +4194,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/lever-curtain-wrench-6__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    143.5,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    143.5,
+    9.0
+   ],
+   "area_mm2": 799.629,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/lever-curtain-wrench-6__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    143.5,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    143.5,
+    9.0
+   ],
+   "area_mm2": 817.78,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/lever-curtain-wrench-6__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -3681,6 +4293,40 @@
     10.0
    ],
    "area_mm2": 319.596,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/lever-curtain-wrench-8__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    143.5,
+    10.2
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    143.5,
+    10.2
+   ],
+   "area_mm2": 806.629,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/lever-curtain-wrench-8__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    143.5,
+    10.2
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    143.5,
+    10.2
+   ],
+   "area_mm2": 824.78,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -3752,6 +4398,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/lever-lifter-hook-3.5__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    146.59,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    146.591,
+    9.0
+   ],
+   "area_mm2": 773.618,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/lever-lifter-hook-3.5__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    146.59,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    146.591,
+    9.0
+   ],
+   "area_mm2": 791.77,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/lever-lifter-hook-3.5__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -3817,6 +4497,40 @@
     10.0
    ],
    "area_mm2": 294.496,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/lever-lifter-hook-5.0__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    146.722,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    146.722,
+    9.0
+   ],
+   "area_mm2": 776.056,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/lever-lifter-hook-5.0__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    146.722,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    146.722,
+    9.0
+   ],
+   "area_mm2": 794.207,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -4092,6 +4806,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/rake-bogota-2__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    129.45,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    129.45,
+    9.0
+   ],
+   "area_mm2": 690.754,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/rake-bogota-2__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    129.45,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    129.45,
+    9.0
+   ],
+   "area_mm2": 708.905,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/rake-bogota-2__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -4191,6 +4939,40 @@
     10.0
    ],
    "area_mm2": 215.222,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/rake-bogota-3__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    133.95,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    133.95,
+    9.0
+   ],
+   "area_mm2": 696.998,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/rake-bogota-3__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    133.95,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    133.95,
+    9.0
+   ],
+   "area_mm2": 715.149,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -4296,6 +5078,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/rake-city__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    132.495,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    132.495,
+    9.0
+   ],
+   "area_mm2": 712.794,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/rake-city__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    132.495,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    132.495,
+    9.0
+   ],
+   "area_mm2": 730.945,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/rake-city__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -4398,6 +5214,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/rake-snake__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    132.448,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    132.448,
+    9.0
+   ],
+   "area_mm2": 693.825,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/rake-snake__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    132.448,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    132.448,
+    9.0
+   ],
+   "area_mm2": 711.976,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/rake-snake__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -4463,6 +5313,40 @@
     10.0
    ],
    "area_mm2": 218.289,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/rake-triple-peak__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    128.489,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    128.489,
+    9.0
+   ],
+   "area_mm2": 700.078,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/rake-triple-peak__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    128.489,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    128.489,
+    9.0
+   ],
+   "area_mm2": 718.229,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -4568,6 +5452,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/wafer-double-ball__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    130.6,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    130.6,
+    9.0
+   ],
+   "area_mm2": 711.433,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/wafer-double-ball__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    130.6,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    130.6,
+    9.0
+   ],
+   "area_mm2": 729.584,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/wafer-double-ball__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -4633,6 +5551,40 @@
     10.0
    ],
    "area_mm2": 234.998,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/wafer-half-ball__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    127.2,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    127.2,
+    9.0
+   ],
+   "area_mm2": 701.505,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/wafer-half-ball__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    127.2,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    127.2,
+    9.0
+   ],
+   "area_mm2": 719.656,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -4704,6 +5656,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/wafer-single-ball__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    127.8,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    127.8,
+    9.0
+   ],
+   "area_mm2": 705.679,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/wafer-single-ball__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    127.8,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    127.8,
+    9.0
+   ],
+   "area_mm2": 723.83,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/wafer-single-ball__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -4769,6 +5755,40 @@
     10.0
    ],
    "area_mm2": 229.244,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/wafer-wide-rocker__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    130.6,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    130.6,
+    9.0
+   ],
+   "area_mm2": 716.833,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/wafer-wide-rocker__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    130.6,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    130.6,
+    9.0
+   ],
+   "area_mm2": 734.984,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -4840,6 +5860,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/wafer-zigzag-rake__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    133.751,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    133.751,
+    9.0
+   ],
+   "area_mm2": 723.511,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/wafer-zigzag-rake__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    133.751,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    133.751,
+    9.0
+   ],
+   "area_mm2": 741.662,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/wafer-zigzag-rake__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -4905,6 +5959,40 @@
     10.0
    ],
    "area_mm2": 247.086,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/warded-L-4.0__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "area_mm2": 723.929,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/warded-L-4.0__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "area_mm2": 742.08,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -4976,6 +6064,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/warded-L-5.5__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "area_mm2": 726.928,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/warded-L-5.5__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "area_mm2": 745.079,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/warded-L-5.5__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -5041,6 +6163,40 @@
     10.0
    ],
    "area_mm2": 246.896,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/warded-L-6.8__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "area_mm2": 729.529,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/warded-L-6.8__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "area_mm2": 747.68,
    "fits_hacksaw_12.7mm": true
   },
   {
@@ -5112,6 +6268,40 @@
    "fits_hacksaw_12.7mm": true
   },
   {
+   "stem": "generated/other-lock-picks/warded-T-2.5__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "area_mm2": 725.948,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/warded-T-2.5__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.0
+   ],
+   "area_mm2": 744.099,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
    "stem": "generated/other-lock-picks/warded-T-2.5__full-handle__holes-3.40mm-at-15-50",
    "issues": [],
    "svg_bbox_mm": [
@@ -5177,6 +6367,40 @@
     10.0
    ],
    "area_mm2": 245.915,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/warded-T-3.5__full-handle-flush__holes-3.40mm-at-15-50",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.2
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 3
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.2
+   ],
+   "area_mm2": 729.937,
+   "fits_hacksaw_12.7mm": true
+  },
+  {
+   "stem": "generated/other-lock-picks/warded-T-3.5__full-handle-flush__no-holes",
+   "issues": [],
+   "svg_bbox_mm": [
+    115.0,
+    9.2
+   ],
+   "dxf_entities": {
+    "LWPOLYLINE": 1
+   },
+   "dxf_bbox_mm": [
+    115.0,
+    9.2
+   ],
+   "area_mm2": 748.088,
    "fits_hacksaw_12.7mm": true
   },
   {
